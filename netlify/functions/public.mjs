@@ -1,9 +1,12 @@
 // GET /api/public — published content for the public pages.
-//   ?include=publications,articles   (default: both)
+//   ?include=publications,articles,seo   (default: publications,articles)
+//   Profile links (ORCID, Scholar, LinkedIn, CV) are always included.
 //   &article=<slug>                   adds that article with its body
 import { handle, json, error, readDoc } from "../lib/core.mjs";
+import { mergeSeo } from "../lib/seo.js";
 
 const SECTIONS = ["publications", "articles"];
+const EXTRA = ["seo"];
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 // Newest first. Items without a date/year sink to the bottom, then manual order.
@@ -23,11 +26,14 @@ export default handle(async (req) => {
   if (req.method !== "GET") return error(405, "Method not allowed.");
   const url = new URL(req.url);
   const include = (url.searchParams.get("include") || SECTIONS.join(","))
-    .split(",").map((s) => s.trim()).filter((s) => SECTIONS.includes(s));
+    .split(",").map((s) => s.trim()).filter((s) => SECTIONS.includes(s) || EXTRA.includes(s));
   const slug = url.searchParams.get("article");
 
   const out = {};
+  const seo = mergeSeo(await readDoc("seo"));
+  out.profiles = seo.profiles;
   for (const section of include) {
+    if (section === "seo") { out.seo = seo; continue; }
     let items = (await readDoc(section)).filter((x) => x.status === "published");
     if (section === "publications") items.sort(byYear);
     else {

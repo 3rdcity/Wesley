@@ -2,6 +2,7 @@
 // admin passes through clean() before it is stored, so the public pages can
 // trust the shape.
 import { HttpError } from "./core.mjs";
+import { PAGE_KEYS, PROFILE_KEYS } from "./seo.js";
 
 export const STATUSES = ["published", "draft"];
 export const KINDS = ["publication", "talk", "teaching"];
@@ -152,9 +153,68 @@ export const SCHEMAS = {
         featured: bool(input.featured),
         seo_title: str(input.seo_title, 120, "Search title"),
         seo_description: str(input.seo_description, 320, "Search description"),
+        seo_image: image(input.seo_image, "Share image"),
+        noindex: bool(input.noindex),
         status: oneOf(input.status, STATUSES, "Status", "draft"),
         order: num(input.order),
       };
     },
   },
 };
+
+const TITLE_FORMATS = ["{site} — {title}", "{title} — {site}", "{title} | {site}"];
+
+export function cleanSeo(input) {
+  if (!input || typeof input !== "object") throw new HttpError(400, "SEO settings must be an object.");
+  const siteUrl = str(input.site_url, 200, "Site address").replace(/\/+$/, "");
+  if (siteUrl && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(siteUrl)) {
+    throw new HttpError(400, "Site address should look like https://wesleymaraire.com (no path).");
+  }
+  const token = (v, field) => {
+    let t = str(v, 200, field);
+    // Accept the whole <meta ... content="..."> tag pasted from Google or Bing.
+    const m = t.match(/content=["']([^"']+)["']/i);
+    if (m) t = m[1];
+    if (t && !/^[A-Za-z0-9_\-.=+\/]+$/.test(t)) throw new HttpError(400, `${field} should be just the code, letters and numbers only.`);
+    return t;
+  };
+  const https = (v, field) => {
+    const u = safeHref(v, field);
+    if (u && !/^https:\/\//.test(u) && !/^\/(media|images)\//.test(u)) throw new HttpError(400, `${field} must start with https://.`);
+    return u;
+  };
+  const pages = {};
+  for (const key of PAGE_KEYS) {
+    const pg = (input.pages || {})[key] || {};
+    pages[key] = {
+      title: str(pg.title, 120, `${key} page title`),
+      description: str(pg.description, 320, `${key} page description`),
+      image: image(pg.image, `${key} page share image`),
+      noindex: bool(pg.noindex),
+    };
+  }
+  const person = input.person || {};
+  const profiles = {};
+  const PROFILE_LABELS = { orcid_url: "ORCID link", scholar_url: "Google Scholar link", linkedin_url: "LinkedIn link", cv_url: "CV link" };
+  for (const k of PROFILE_KEYS) profiles[k] = https((input.profiles || {})[k], PROFILE_LABELS[k]);
+  return {
+    site_name: required(str(input.site_name, 80, "Site name"), "Site name"),
+    title_format: TITLE_FORMATS.includes(input.title_format) ? input.title_format : TITLE_FORMATS[0],
+    default_description: str(input.default_description, 320, "Default description"),
+    default_image: image(input.default_image, "Default share image"),
+    site_url: siteUrl,
+    twitter_handle: str(input.twitter_handle, 40, "X / Twitter handle").replace(/^@/, "").replace(/[^A-Za-z0-9_]/g, ""),
+    google_verification: token(input.google_verification, "Google verification code"),
+    bing_verification: token(input.bing_verification, "Bing verification code"),
+    discourage_indexing: bool(input.discourage_indexing),
+    person: {
+      name: str(person.name, 120, "Name"),
+      job_title: str(person.job_title, 160, "Job title"),
+      affiliation: str(person.affiliation, 300, "Affiliation"),
+      image: image(person.image, "Portrait"),
+      topics: list(person.topics, 15, 80, "Research topics"),
+    },
+    profiles,
+    pages,
+  };
+}

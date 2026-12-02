@@ -22,3 +22,26 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("open")) { set(false); btn.focus(); } });
   window.matchMedia("(min-width: 761px)").addEventListener("change", function (m) { if (m.matches) set(false); });
 })();
+
+/* Profile links: the design's #orcid, #scholar, #linkedin and #cv placeholders
+ * point at the real addresses once they're filled in under Admin → SEO.
+ * Until then they stay as they are. */
+(function () {
+  "use strict";
+  var MAP = { "#orcid": "orcid_url", "#scholar": "scholar_url", "#linkedin": "linkedin_url", "#cv": "cv_url" };
+  var links = Array.prototype.filter.call(document.querySelectorAll("a[href^='#']"), function (a) { return MAP[a.getAttribute("href")]; });
+  if (!links.length || !window.fetch) return;
+  fetch("/api/public?include=none", { headers: { accept: "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      var p = d && d.profiles;
+      if (!p) return;
+      links.forEach(function (a) {
+        var u = p[MAP[a.getAttribute("href")]];
+        if (!u) return;
+        a.href = u;
+        if (/^https?:/.test(u)) { a.target = "_blank"; a.rel = "noopener"; }
+      });
+    })
+    .catch(function () {});
+})();

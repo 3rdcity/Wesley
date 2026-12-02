@@ -42,6 +42,7 @@
     star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     homeflag: '<path d="M3 11l9-7 9 7"/><path d="M6 10v10h12V10"/>',
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeoff: '<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/>',
   };
@@ -144,6 +145,7 @@
     { id: "", label: "Dashboard", icon: "home" },
     { id: "publications", label: "Publications & talks", icon: "pubs", count: "work" },
     { id: "articles", label: "News articles", icon: "news", count: "articles" },
+    { id: "seo", label: "SEO", icon: "globe" },
   ];
 
   function shell(active) {
@@ -188,6 +190,7 @@
     onDirty = null;
     if (section === "publications") return id ? editPublication(id, parts[2]) : listPublications(parts[2] || "all");
     if (section === "articles") return id ? editArticle(id) : listArticles();
+    if (section === "seo") return seoPage();
     return dashboard();
   }
 
@@ -312,7 +315,7 @@
           removeBtn),
         fileInput),
       hint ? h("span", { class: "hint" }, hint) : null,
-      h("div", { class: "field", style: "margin-top:8px" },
+      !altKey ? null : h("div", { class: "field", style: "margin-top:8px" },
         h("label", { for: altId }, "Alt text"),
         h("input", { class: "input", id: altId, value: model[altKey] || "", maxlength: 300, placeholder: "Describe the picture in a few words",
           oninput: function (e) { model[altKey] = e.target.value; markDirty(); } }),
@@ -756,7 +759,7 @@
     var main = shell("articles");
     var load = isNew ? Promise.resolve({ item: {
       title: "", slug: "", category: "Announcement", date: today(), source: "", excerpt: "", image: "", image_alt: "", caption: "",
-      body: "", tags: [], external_url: "", featured: false, seo_title: "", seo_description: "", status: "draft",
+      body: "", tags: [], external_url: "", featured: false, seo_title: "", seo_description: "", seo_image: "", noindex: false, status: "draft",
     } }) : api("GET", "/api/admin/articles/" + id);
 
     load.then(function (r) {
@@ -837,7 +840,9 @@
         h("div", { class: "card" }, h("h2", null, "Search & sharing"), h("p", { class: "sub" }, "Optional. Leave empty to use the headline and summary."),
           h("div", { class: "stack" }, serp,
             text(m, "seo_title", "Search title", { max: 120, count: 60 }),
-            area(m, "seo_description", "Search description", { rows: 2, max: 320, count: 160 }))));
+            area(m, "seo_description", "Search description", { rows: 2, max: 320, count: 160 }),
+            imageField(m, "seo_image", null, "Share image", "Optional. Shown when the link is shared on social media. Leave empty to use the lead image."),
+            check(m, "noindex", "Hide this article from search engines"))));
 
       main.appendChild(h("div", { class: "editor" }, form, h("div", null,
         saveBar(m, {
@@ -845,6 +850,204 @@
           links: !isNew && m.status === "published" ? h("a", { href: m.external_url || "/news/" + m.slug, target: "_blank", rel: "noopener" }, "View on the site ↗") : null,
         }),
         h("div", { class: "card", style: "margin-top:16px" }, check(m, "featured", "Featured story", "Leads the News page and the homepage. Featuring this one un-features the others.")))));
+    }).catch(function (e) { loadError(main, e); });
+  }
+
+  // ---------- SEO ----------
+
+  var SEO_PAGES = [
+    { key: "home", label: "Home", path: "/" },
+    { key: "about", label: "About", path: "/about" },
+    { key: "research", label: "Research", path: "/research" },
+    { key: "pluricarb", label: "PluriCarb", path: "/pluricarb" },
+    { key: "publications", label: "Publications & Talks", path: "/publications" },
+    { key: "news", label: "News", path: "/news", note: "The News page is hidden on the site for now, so this only matters once it's back." },
+    { key: "contact", label: "Contact", path: "/contact" },
+  ];
+  var PROFILES = [
+    { key: "orcid_url", label: "ORCID", placeholder: "https://orcid.org/0000-0000-0000-0000" },
+    { key: "scholar_url", label: "Google Scholar", placeholder: "https://scholar.google.com/citations?user=…" },
+    { key: "linkedin_url", label: "LinkedIn", placeholder: "https://www.linkedin.com/in/…" },
+    { key: "cv_url", label: "CV (PDF)", placeholder: "https://… or upload the PDF somewhere public" },
+  ];
+
+  function fmtTitle(m, title) {
+    if (!title) return m.site_name;
+    return String(m.title_format || "{site} — {title}").replace("{site}", m.site_name || "").replace("{title}", title);
+  }
+
+  function serpBox(get) {
+    var box = h("div", { class: "serp" });
+    function paint() {
+      var d = get();
+      clear(box);
+      append(box, [
+        h("div", { class: "u" }, d.url),
+        h("div", { class: "t" }, d.title),
+        h("div", { class: "d" }, d.desc ? (d.desc.length > 160 ? d.desc.slice(0, 157) + "…" : d.desc) : "No description yet. Google will pick some text from the page."),
+      ]);
+    }
+    paint();
+    box.paint = paint;
+    return box;
+  }
+
+  function seoIssues(m, pubs, articles) {
+    var issues = [], checked = 0;
+    function add(where, href, problem) {
+      var g = issues.filter(function (x) { return x.where === where; })[0];
+      if (!g) { g = { where: where, href: href, problems: [] }; issues.push(g); }
+      g.problems.push(problem);
+    }
+    SEO_PAGES.forEach(function (pg) {
+      if (pg.key === "news") return; // hidden for now
+      var conf = m.pages[pg.key] || {};
+      if (conf.noindex) return;
+      checked++;
+      var title = fmtTitle(m, conf.title || pg.label);
+      if (!conf.description && !m.default_description) add("Page: " + pg.label, "seo-page-" + pg.key, "No description.");
+      if (title.length > 60) add("Page: " + pg.label, "seo-page-" + pg.key, "Title is " + title.length + " characters. Google usually shows about 60.");
+      if (conf.description && conf.description.length > 160) add("Page: " + pg.label, "seo-page-" + pg.key, "Description is " + conf.description.length + " characters. Aim for 160 or fewer.");
+    });
+    checked++;
+    if ((m.default_description || "").length > 160) add("Default description", "seo-site", "It's " + m.default_description.length + " characters. Google usually cuts off after about 160, so pages without their own description get trimmed.");
+    if (!m.default_description) add("Default description", "seo-site", "Empty. Pages without their own description have nothing to show.");
+    var missing = PROFILES.filter(function (p) { return p.key !== "cv_url" && !m.profiles[p.key]; }).map(function (p) { return p.label; });
+    checked++;
+    if (missing.length) add("Profile links", "seo-profiles", "Not set yet: " + missing.join(", ") + ". These buttons on the site go nowhere until you add them, and Google uses them to connect Wesley's profiles.");
+    pubs.forEach(function (x) {
+      if (x.status !== "published" || x.kind !== "publication") return;
+      checked++;
+      var where = "Publication: " + x.title;
+      if (!x.doi && !x.url) add(where, "#/publications/" + x.id, "No DOI or link, so search engines can't connect it to the published version.");
+      if (!x.summary) add(where, "#/publications/" + x.id, "No summary. A few sentences help it show up for the right searches.");
+      if (x.image && !x.image_alt) add(where, "#/publications/" + x.id, "Image has no alt text.");
+    });
+    return { issues: issues, checked: checked };
+  }
+
+  function seoPage() {
+    var main = shell("seo");
+    main.appendChild(pageHead("SEO", "Search & sharing"));
+    main.appendChild(h("p", { class: "hint", style: "margin:-12px 0 24px;font-size:14px;max-width:680px" },
+      "How the site shows up on Google, Google Scholar and when links are shared. Changes go live as soon as you save."));
+    var body = h("div", null, h("p", { class: "hint" }, "Loading…"));
+    main.appendChild(body);
+
+    Promise.all([api("GET", "/api/admin/seo"), api("GET", "/api/admin/publications"), api("GET", "/api/admin/articles")]).then(function (res) {
+      var m = JSON.parse(JSON.stringify(res[0].settings));
+      var health = seoIssues(res[0].settings, res[1].items, res[2].items);
+      var previews = [];
+      onDirty = function () { previews.forEach(function (p) { p.paint(); }); };
+      clear(body);
+
+      function card(title, sub, kids, id) {
+        return h("section", { class: "card", id: id || null }, h("h2", null, title), sub ? h("p", { class: "sub" }, sub) : null, h("div", { class: "stack" }, kids));
+      }
+      function jump(id) {
+        var t = document.getElementById(id);
+        if (!t) return;
+        if (t.tagName === "DETAILS") t.open = true;
+        t.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      // Health check
+      var ok = health.checked - health.issues.length;
+      var form = h("div", { class: "stack" });
+      form.appendChild(h("section", { class: "card" },
+        h("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px" },
+          h("h2", { style: "margin:0" }, "Health check"),
+          h("span", { class: "pill " + (health.issues.length ? "draft" : "published") }, ok + " of " + health.checked + " checks pass")),
+        m.discourage_indexing ? h("div", { class: "notice warn", style: "margin-bottom:12px" }, h("strong", null, "Search engines are switched off. "), "The whole site is hidden from Google. Turn this off under Site settings when you're ready to be found.") : null,
+        health.issues.length
+          ? h("div", { class: "issues" }, health.issues.map(function (i) {
+            var internal = i.href.charAt(0) !== "#";
+            return h("div", { class: "issue" },
+              h("div", { class: "body" }, h("strong", null, i.where), i.problems.map(function (pr) { return h("span", null, pr); })),
+              h("a", { class: "btn small secondary", href: internal ? "#/seo" : i.href, onclick: internal ? function (e) { e.preventDefault(); jump(i.href); } : null }, "Fix"));
+          }))
+          : h("p", { class: "hint", style: "margin:0;font-size:14px" }, "Nothing to fix. Every page has a title and description, and the profile links are set.")));
+
+      // Site settings
+      var fmtId = fid();
+      var fmtSel = h("select", { class: "select", id: fmtId, onchange: function () { m.title_format = fmtSel.value; markDirty(); } },
+        ["{site} — {title}", "{title} — {site}", "{title} | {site}"].map(function (f) {
+          return h("option", { value: f }, f.replace("{site}", "Wesley Maraire").replace("{title}", "Page name"));
+        }));
+      fmtSel.value = m.title_format;
+      form.appendChild(card("Site settings", null, [
+        h("div", { class: "grid2" }, text(m, "site_name", "Site name", { max: 80, required: true }), field("Page title style", fmtSel, "How titles appear in Google and browser tabs.", fmtId)),
+        area(m, "default_description", "Default description", { rows: 3, max: 320, count: 160, hint: "Used by any page that doesn't have its own." }),
+        imageField(m, "default_image", null, "Default share image", "Shown when a link without its own image is shared. Wide photos (about 1200 × 630) work best."),
+        text(m, "site_url", "Main site address", { type: "url", placeholder: "https://wesleymaraire.com", hint: "So Google always links to this address, not the netlify.app one." }),
+        h("details", { class: "more" }, h("summary", null, "Search console codes and X/Twitter"),
+          h("div", { class: "stack", style: "margin-top:16px" },
+            h("div", { class: "grid2" },
+              text(m, "google_verification", "Google Search Console code", { placeholder: "Paste the code or the whole meta tag", hint: "Search Console → Add property → HTML tag." }),
+              text(m, "bing_verification", "Bing Webmaster code", { placeholder: "Paste the code or the whole meta tag" })),
+            text(m, "twitter_handle", "X / Twitter account", { placeholder: "handle", max: 40 }))),
+        h("div", { class: "notice warn" }, check(m, "discourage_indexing", "Hide the whole site from search engines", "Only for while the site is being built. Leave it off once it's live.")),
+      ], "seo-site"));
+
+      // Person + profiles
+      var topics = { topics: (m.person.topics || []).join(", ") };
+      var topicsField = text(topics, "topics", "Research topics", { max: 600, hint: "Separate with commas. Tells Google what Wesley is an expert in." });
+      topicsField.input.addEventListener("input", function () { m.person.topics = topics.topics.split(",").map(function (t) { return t.trim(); }).filter(Boolean); });
+      form.appendChild(card("Wesley's profile", "Used for the researcher profile Google can show for searches on Wesley's name.", [
+        h("div", { class: "grid2" }, text(m.person, "name", "Name", { max: 120 }), text(m.person, "job_title", "Job title", { max: 160 })),
+        text(m.person, "affiliation", "Affiliation", { max: 300 }),
+        topicsField,
+        imageField(m.person, "image", null, "Portrait"),
+      ]));
+      form.appendChild(card("Profile links", "ORCID, Google Scholar and LinkedIn tell Google these profiles belong to the same person. They also make the icons on the site work.",
+        PROFILES.map(function (p) { return text(m.profiles, p.key, p.label, { type: "url", placeholder: p.placeholder, max: 500,
+          hint: p.key === "cv_url" ? "Powers the “Download CV” button on About." : null }); }), "seo-profiles"));
+
+      // Pages
+      var pagesWrap = h("div", { class: "stack" });
+      SEO_PAGES.forEach(function (pg) {
+        var pm = m.pages[pg.key];
+        var preview = serpBox(function () {
+          return { url: (m.site_url || "https://wesleymaraire.com").replace(/^https?:\/\//, "") + (pg.path === "/" ? "" : " › " + pg.path.slice(1)),
+            title: fmtTitle(m, pm.title || pg.label), desc: pm.description || m.default_description };
+        });
+        previews.push(preview);
+        pagesWrap.appendChild(h("details", { class: "page-seo", id: "seo-page-" + pg.key },
+          h("summary", null, h("span", { class: "nm" }, pg.label), pm.noindex ? h("span", { class: "pill draft" }, "Hidden from search") : null, h("span", { class: "path" }, pg.path)),
+          h("div", { class: "stack", style: "margin-top:16px" },
+            pg.note ? h("p", { class: "hint", style: "margin:0" }, pg.note) : null,
+            preview,
+            text(pm, "title", "Page title", { max: 120, count: 45, placeholder: pg.label, hint: "The site name is added automatically." }),
+            area(pm, "description", "Description", { rows: 2, max: 320, count: 160, hint: "Leave empty to use the default description." }),
+            imageField(pm, "image", null, "Share image", "Leave empty to use the default share image."),
+            check(pm, "noindex", "Hide this page from search engines"))));
+      });
+      form.appendChild(card("Pages", "Click a page to edit how it looks in Google.", [pagesWrap]));
+
+      // Sitemap
+      form.appendChild(card("Sitemap", null, [
+        h("p", { style: "margin:0;font-size:14px;line-height:1.7" },
+          "These update by themselves. To get found faster, add the sitemap in ",
+          h("a", { href: "https://search.google.com/search-console", target: "_blank", rel: "noopener" }, "Google Search Console"),
+          " under Sitemaps. Publications also carry scholarly-article data (authors, journal, year, DOI) that Google Scholar and Google Search can read."),
+        h("div", { style: "display:flex;gap:10px;flex-wrap:wrap" },
+          h("a", { class: "btn small secondary", href: "/sitemap.xml", target: "_blank", rel: "noopener" }, "View sitemap.xml"),
+          h("a", { class: "btn small secondary", href: "/robots.txt", target: "_blank", rel: "noopener" }, "View robots.txt")),
+      ]));
+
+      // Save
+      var statusText = h("span", { class: "status-text" }, "All saved");
+      var saveBtn = h("button", { type: "button", class: "btn", onclick: function () {
+        if (!String(m.site_name || "").trim()) { toast("Site name is required.", true); return; }
+        saveBtn.disabled = true; statusText.textContent = "Saving…";
+        api("PUT", "/api/admin/seo", m).then(function () {
+          dirty = false; toast("SEO settings saved. They're live.");
+          go("#/seo");
+        }).catch(function (e) { saveBtn.disabled = false; statusText.textContent = "Not saved"; fail(e); });
+      } }, "Save SEO settings");
+
+      body.appendChild(h("div", { class: "editor" }, form,
+        h("div", { class: "savebar" }, h("div", { class: "card" }, h("div", { class: "state" }, h("span", { class: "pill accent" }, "SEO"), statusText), saveBtn))));
     }).catch(function (e) { loadError(main, e); });
   }
 

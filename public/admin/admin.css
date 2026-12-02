@@ -136,7 +136,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .imgfield { display: flex; flex-direction: column; gap: 10px; }
 .preview { display: flex; align-items: center; justify-content: center; min-height: 150px; border-radius: 12px; border: 1px dashed var(--rule-strong); background: var(--bg); color: var(--faint); font-size: 13px; text-align: center; overflow: hidden; }
 .preview.has { border-style: solid; }
-.preview img { width: 100%; max-height: 240px; object-fit: cover; }
+.preview img { width: 100%; max-height: 240px; object-fit: cover; object-position: center 20%; }
 .preview.drag { border-color: var(--accent); background: var(--accent-soft); }
 .imgfield .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -164,6 +164,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .status-text { font-size: 13px; color: var(--faint); }
 .savebar .btn { width: 100%; }
 .savebar .links { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; }
+
+/* ---------- SEO ---------- */
+.issues { display: flex; flex-direction: column; }
+.issue { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--rule); }
+.issue .body { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; color: var(--muted); }
+.issue .body strong { color: var(--ink); font-weight: 500; }
+.page-seo { border: 1px solid var(--rule); border-radius: 14px; padding: 0 16px; background: #fcfbf8; }
+.page-seo[open] { padding-bottom: 18px; background: #fff; }
+.page-seo summary { display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; list-style: none; }
+.page-seo summary::-webkit-details-marker { display: none; }
+.page-seo summary::after { content: "+"; margin-left: 8px; font-size: 20px; color: var(--faint); }
+.page-seo[open] summary::after { content: "\2212"; }
+.page-seo .nm { font-weight: 500; }
+.page-seo .path { margin-left: auto; font-size: 13px; color: var(--faint); }
+.more summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--accent); }
 
 /* ---------- login ---------- */
 .login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }

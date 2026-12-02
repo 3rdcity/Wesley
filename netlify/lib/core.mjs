@@ -5,10 +5,12 @@ import { createHmac, createHash, timingSafeEqual, randomBytes } from "node:crypt
 
 import seedPublications from "../../public/content/publications.json" with { type: "json" };
 import seedArticles from "../../public/content/articles.json" with { type: "json" };
+import { DEFAULT_SEO } from "./seo.js";
 
 export const SEEDS = {
   publications: seedPublications,
   articles: seedArticles,
+  seo: DEFAULT_SEO,
 };
 
 export const COLLECTIONS = ["publications", "articles"];
@@ -28,7 +30,7 @@ export async function readDoc(name) {
   const store = contentStore();
   const data = await store.get(name, { type: "json" });
   if (data !== null && data !== undefined) return data;
-  const seed = structuredClone(SEEDS[name] ?? []);
+  const seed = structuredClone(SEEDS[name] ?? []); // arrays, except "seo" (an object)
   await store.setJSON(name, seed);
   return seed;
 }
