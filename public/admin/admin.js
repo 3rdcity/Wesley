@@ -688,6 +688,8 @@
   function listArticles() {
     var main = shell("articles");
     main.appendChild(pageHead("News articles", "News", [h("a", { class: "btn", href: "#/articles/new" }, "Write an article")]));
+    main.appendChild(h("div", { class: "notice warn", style: "margin-bottom:20px" },
+      "The News page is hidden on the site for now. You can still write and publish articles here. They'll appear once News is switched back on."));
     var items = [], q = "", cat = "";
     var tabs = h("div", { class: "tabs", role: "group", "aria-label": "Category" });
     var list = h("div", { class: "list" }, h("p", { class: "empty" }, "Loading…"));

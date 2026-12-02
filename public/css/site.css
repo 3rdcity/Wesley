@@ -1,0 +1,70 @@
+/* Shared phone and tablet fixes. The pages use inline styles from the
+ * design export, so the overrides below need !important. */
+
+.nav-toggle { display: none; }
+
+@media (max-width: 760px) {
+  /* ---------- menu ---------- */
+  .site-nav { padding: 12px 20px !important; gap: 0 12px !important; }
+  .site-nav.js-nav .nav-toggle {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+    margin-left: auto; border: 1px solid rgba(20,20,18,.2); border-radius: 999px;
+    background: transparent; color: #141412; font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .nav-toggle svg path { transition: transform .2s ease; transform-origin: center; }
+  .site-nav.open .nav-toggle .l1 { transform: translateY(4px) rotate(45deg); }
+  .site-nav.open .nav-toggle .l2 { transform: translateY(-4px) rotate(-45deg); }
+  .site-nav.js-nav .nav-links, .site-nav.js-nav .nav-cta { display: none !important; }
+  .site-nav.js-nav.open .nav-links {
+    display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0 !important;
+    width: 100%; margin-top: 12px; border-top: 1px solid rgba(20,20,18,.12); font-size: 17px !important;
+  }
+  .site-nav.open .nav-links a {
+    display: flex; align-items: center; min-height: 52px; color: #141412 !important;
+    border-bottom: 1px solid rgba(20,20,18,.12);
+  }
+  .site-nav.open .nav-links a[aria-current="page"] { color: #8a6a3e !important; }
+  .site-nav.js-nav.open .nav-cta { display: inline-flex !important; width: 100%; margin: 16px 0 8px; }
+  .site-nav.open .nav-cta span:first-child { flex: 1; justify-content: center; }
+  /* Without JS: keep the full menu but give links proper tap targets */
+  .site-nav:not(.js-nav) .nav-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* ---------- big titles: never wider than the screen ---------- */
+  h1.disp { font-size: clamp(30px, 8.6vw, 56px) !important; overflow-wrap: anywhere; }
+  h1 { overflow-wrap: break-word; }
+
+  /* ---------- tighter section spacing and side gutters ---------- */
+  [style*="padding: 18px 32px"],
+  [style*="padding: 56px 32px 32px"] { padding-left: 20px !important; padding-right: 20px !important; }
+  [style*="padding: 88px 32px"], [style*="padding: 96px 32px"], [style*="padding: 112px 32px"],
+  [style*="padding: 120px 32px"], [style*="padding: 80px 32px"], [style*="padding: 72px 32px"],
+  [style*="padding: 64px 32px"] { padding-top: 56px !important; padding-bottom: 56px !important; padding-left: 20px !important; padding-right: 20px !important; }
+  [style*="padding: 88px 32px 48px"], [style*="padding: 88px 32px 56px"], [style*="padding: 88px 32px 64px"] { padding-top: 40px !important; padding-bottom: 32px !important; }
+  [style*="padding: 24px 32px"], [style*="padding: 32px 32px"] { padding-left: 20px !important; padding-right: 20px !important; padding-bottom: 64px !important; }
+  [style*="padding: 0 32px"] { padding-left: 20px !important; padding-right: 20px !important; }
+  [style*="margin: 88px 0 0"] { margin-top: 56px !important; }
+
+  /* ---------- home: "work at a glance" as a 2 x 2 grid ---------- */
+  .stats { grid-template-columns: 1fr 1fr !important; gap: 28px 16px !important; }
+
+  /* ---------- footer links: comfortable tap targets ---------- */
+  .site-footer a { display: inline-flex; align-items: center; min-height: 40px; }
+  .site-footer p a, .site-footer span a { display: inline; min-height: 0; }
+
+  /* ---------- contact form box ---------- */
+  [style*="flex: 999 1 520px"] { padding: 24px 20px !important; }
+
+  /* ---------- small underlined text links: bigger invisible tap area ---------- */
+  a[style*="border-bottom: 1px solid currentColor"] { position: relative; }
+  a[style*="border-bottom: 1px solid currentColor"]::after { content: ""; position: absolute; inset: -11px -6px; }
+  .site-nav > a:first-child { min-height: 44px; }
+
+  /* ---------- tall image blocks shrink on phones ---------- */
+  [style*="height: 420px"] { height: 260px !important; }
+  [style*="min-height: 380px"] { min-height: 280px !important; }
+}
+
+@media (max-width: 380px) {
+  .site-nav .nav-toggle-label { display: none; }
+  .site-nav.js-nav .nav-toggle { padding: 0 13px; }
+}

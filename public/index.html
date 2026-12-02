@@ -52,26 +52,26 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 .topic input:checked+span{border-color:#8a6a3e;background:#8a6a3e;color:#f5f2ec;font-weight:600}
 .topic input:focus-visible+span{outline:2px solid #8a6a3e;outline-offset:3px}
 </style>
+<link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
 <div style="background: #f5f2ec; color: #141412; font-family: 'Outfit', system-ui, sans-serif; font-size: 16px; line-height: 1.6; min-height: 100vh">
 
 <!-- NAV -->
 <header>
-<nav aria-label="Main" style="max-width: 1376px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
+<nav aria-label="Main" class="site-nav" style="max-width: 1376px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
 <a href="/" style="display: flex; align-items: center; gap: 10px">
 <span class="disp" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #8a6a3e; color: #f5f2ec; font-size: 12px">WM</span>
 <span style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Wesley <span style="color: #8a6a3e">Maraire</span></span>
 </a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; font-size: 14px; color: #57524a">
+<div class="nav-links" id="nav-links" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; font-size: 14px; color: #57524a">
 <a href="/" aria-current="page" style="color: #141412; font-weight: 500">Home</a>
 <a href="/about" style="color: #57524a">About</a>
 <a href="/research" style="color: #57524a">Research</a>
 <a href="/pluricarb" style="color: #57524a">PluriCarb</a>
 <a href="/publications" style="color: #57524a">Publications</a>
-<a href="/news" style="color: #57524a">News</a>
 </div>
-<a href="/contact" style="display: inline-flex; align-items: center; gap: 6px; color: #f5f2ec">
+<a href="/contact" class="nav-cta" style="display: inline-flex; align-items: center; gap: 6px; color: #f5f2ec">
 <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #8a6a3e; font-size: 14px; font-weight: 500">Contact</span>
 <span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #8a6a3e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
 </a>
@@ -139,7 +139,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </div>
 
 <h2 style="margin: 88px 0 0; text-align: center; font-size: 22px; font-weight: 400">The work at a glance</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 32px; margin-top: 44px; text-align: center">
+<div class="stats" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 32px; margin-top: 44px; text-align: center">
 <div><div style="font-size: 56px; font-weight: 300; line-height: 1; letter-spacing: -0.03em">3</div><div style="margin-top: 10px; font-size: 14px; color: #57524a">Disciplines</div></div>
 <div><div style="font-size: 56px; font-weight: 300; line-height: 1; letter-spacing: -0.03em">4</div><div style="margin-top: 10px; font-size: 14px; color: #57524a">Research areas</div></div>
 <div><div style="font-size: 56px; font-weight: 300; line-height: 1; letter-spacing: -0.03em">6</div><div style="margin-top: 10px; font-size: 14px; color: #57524a">Lines of inquiry in PluriCarb</div></div>
@@ -218,7 +218,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </section>
 
 <!-- NEWS -->
-<section id="news" style="max-width: 1280px; margin: 0 auto; padding: 0 32px 112px">
+<section id="news" hidden style="max-width: 1280px; margin: 0 auto; padding: 0 32px 112px">
 <span style="display: inline-flex; padding: 6px 16px; border: 1px solid rgba(20,20,18,.18); border-radius: 999px; font-size: 13px">News</span>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-top: 32px; align-items: end">
 <div style="padding-bottom: 8px">
@@ -237,7 +237,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </section>
 
 <!-- CONTACT + FOOTER -->
-<footer id="contact" style="max-width: 1376px; margin: 0 auto; padding: 0 16px 16px">
+<footer class="site-footer" id="contact" style="max-width: 1376px; margin: 0 auto; padding: 0 16px 16px">
 <div style="background: #ffffff; border-radius: 28px; padding: clamp(32px, 5vw, 64px)">
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 48px">
 <div>
@@ -252,7 +252,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 24px">
 <div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px"><a href="/">Home</a><a href="/about">About</a><a href="/research">Research</a><a href="/pluricarb">PluriCarb</a></div>
-<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px"><a href="/publications">Publications</a><a href="/news">News</a><a href="/contact">Contact</a><a href="mailto:wesley.maraire@gmail.com">Email</a></div>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 15px"><a href="/publications">Publications</a><a href="/contact">Contact</a><a href="mailto:wesley.maraire@gmail.com">Email</a></div>
 </div>
 </div>
 
@@ -283,5 +283,6 @@ document.querySelectorAll('.tab').forEach(function (btn) {
   });
 });
 </script>
+<script src="/js/nav.js" defer></script>
 </body>
 </html>

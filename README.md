@@ -29,11 +29,27 @@ Each page keeps its original static HTML. `public/js/site.js` fetches `/api/publ
 
 - **Home**: "Latest work" cards (items marked for the homepage, with the All / Publications / Talks / Teaching filters; empty filters are hidden) and the two "From the project" news cards (featured first).
 - **Publications**: the publications list, plus Talks & Events and Teaching sections, which only appear once they have entries.
-- **News**: the featured story, and the "All updates" grid with working category filters.
+- **News** (hidden for now): the featured story, and the "All updates" grid with working category filters.
 - **`/news/<slug>`**: one template (`article.html`) for every story. `netlify/edge-functions/article-meta.js` writes the title, description, canonical and share tags into the HTML before it's sent, so Google and link previews see them. Unknown slugs return a real 404.
 - `/sitemap.xml` is generated from the live articles.
 
 If the API is down, the built-in markup stays.
+
+## News is hidden for now
+
+The News page and every story redirect to the homepage, News is out of the menu and footer, and the homepage's "From the project" section is hidden. The admin still lets you write and publish articles, ready for when it comes back.
+
+### Turning News back on
+
+1. `netlify.toml`: delete the two redirect rules under "NEWS IS HIDDEN FOR NOW".
+2. `netlify/functions/sitemap.mjs`: set `NEWS_ENABLED` to `true`.
+3. Every page's menu (`<div class="nav-links">`): add `<a href="/news" style="color: #57524a">News</a>` after Publications, and `<a href="/news">News</a>` after Publications in the footer links.
+4. `public/index.html`: remove `hidden` from `<section id="news" hidden …>`.
+5. `public/admin/admin.js`: remove the "News page is hidden" notice in `listArticles`.
+
+## Phones and tablets
+
+`public/css/site.css` holds the small-screen fixes shared by every page (the pages themselves use inline styles from the design export). Under 760px the menu collapses behind a Menu button (`public/js/nav.js`), big titles shrink to fit, section spacing tightens and tap targets are at least 44px. Without JavaScript the full menu stays visible.
 
 ## Forms
 
@@ -67,6 +83,8 @@ public/                 Everything that gets published
   article.html          Template for /news/<slug>
   admin/                Admin panel (index.html, admin.js, admin.css)
   js/site.js            Renders live content into the public pages
+  js/nav.js             Phone menu
+  css/site.css          Shared phone/tablet styles
   js/vendor/            marked + DOMPurify, for Markdown articles
   content/*.json        Seed content (first deploy only)
   images/               Site photography

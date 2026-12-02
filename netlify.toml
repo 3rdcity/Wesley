@@ -6,6 +6,21 @@
 [functions]
   node_bundler = "esbuild"
 
+# NEWS IS HIDDEN FOR NOW. These two rules send /news and every story to the
+# homepage (302 = temporary, so search engines don't drop the URLs for good).
+# To bring News back, delete these two rules. See README → "Turning News back on".
+[[redirects]]
+  from = "/news"
+  to = "/"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/news/*"
+  to = "/"
+  status = 302
+  force = true
+
 # Every news story is one template, filled from the content API.
 [[redirects]]
   from = "/news/:slug"

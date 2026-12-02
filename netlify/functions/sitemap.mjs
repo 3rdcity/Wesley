@@ -2,11 +2,14 @@
 import { readDoc } from "../lib/core.mjs";
 
 const SITE = "https://wesleymaraire.com";
-const PAGES = ["/", "/about", "/research", "/pluricarb", "/publications", "/news", "/contact"];
+// News is hidden for now (see netlify.toml). Set this back to true to list
+// /news and every published story again.
+const NEWS_ENABLED = false;
+const PAGES = ["/", "/about", "/research", "/pluricarb", "/publications", "/contact", ...(NEWS_ENABLED ? ["/news"] : [])];
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 export default async () => {
-  const articles = (await readDoc("articles")).filter((a) => a.status === "published" && !a.external_url);
+  const articles = !NEWS_ENABLED ? [] : (await readDoc("articles")).filter((a) => a.status === "published" && !a.external_url);
   const urls = [
     ...PAGES.map((p) => `  <url><loc>${SITE}${p}</loc></url>`),
     ...articles.map((a) => `  <url><loc>${SITE}/news/${esc(a.slug)}</loc>${a.date ? `<lastmod>${a.date}</lastmod>` : ""}</url>`),

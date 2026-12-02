@@ -43,25 +43,25 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 .topic input:checked+span{border-color:#8a6a3e;background:#8a6a3e;color:#f5f2ec;font-weight:600}
 .topic input:focus-visible+span{outline:2px solid #8a6a3e;outline-offset:3px}
 </style>
+<link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
 <div style="background: #f5f2ec; color: #141412; font-family: 'Outfit', system-ui, sans-serif; font-size: 16px; line-height: 1.6; min-height: 100vh">
 
 <header>
-<nav aria-label="Main" style="max-width: 1376px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
+<nav aria-label="Main" class="site-nav" style="max-width: 1376px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px">
 <a href="/" style="display: flex; align-items: center; gap: 10px">
 <span class="disp" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #8a6a3e; color: #f5f2ec; font-size: 12px">WM</span>
 <span style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Wesley <span style="color: #8a6a3e">Maraire</span></span>
 </a>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; font-size: 14px; color: #57524a">
+<div class="nav-links" id="nav-links" style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 28px; font-size: 14px; color: #57524a">
 <a href="/" style="color: #57524a">Home</a>
 <a href="/about" style="color: #57524a">About</a>
 <a href="/research" style="color: #57524a">Research</a>
 <a href="/pluricarb" style="color: #57524a">PluriCarb</a>
 <a href="/publications" aria-current="page" style="color: #141412; font-weight: 500">Publications</a>
-<a href="/news" style="color: #57524a">News</a>
 </div>
-<a href="/contact" style="display: inline-flex; align-items: center; gap: 6px; color: #f5f2ec">
+<a href="/contact" class="nav-cta" style="display: inline-flex; align-items: center; gap: 6px; color: #f5f2ec">
 <span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 999px; background: #8a6a3e; font-size: 14px; font-weight: 500">Contact</span>
 <span style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #8a6a3e"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"></path></svg></span>
 </a>
@@ -107,11 +107,11 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </div>
 </section>
 
-<footer style="border-top: 1px solid rgba(20,20,18,.10)">
+<footer class="site-footer" style="border-top: 1px solid rgba(20,20,18,.10)">
 <div style="max-width: 1280px; margin: 0 auto; padding: 56px 32px 32px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px">
 <div style="max-width: 400px"><div style="display: flex; align-items: center; gap: 12px"><span class="disp" style="display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: #8a6a3e; color: #f5f2ec; font-size: 12px">WM</span><span style="font-size: 18px; font-weight: 600; letter-spacing: -0.01em">Wesley <span style="color: #8a6a3e">Maraire</span></span></div><p style="margin: 16px 0 0; color: #57524a; font-size: 14px">CLIMA – Centre for Climate Change Law and Governance, Faculty of Law, University of Copenhagen · <a href="mailto:wesley.maraire@gmail.com">wesley.maraire@gmail.com</a></p></div>
-<div style="display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 14px; color: #57524a; align-items: flex-start"><a href="/about">About</a><a href="/research">Research</a><a href="/pluricarb">PluriCarb</a><a href="/publications">Publications</a><a href="/news">News</a><a href="/contact">Contact</a></div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 14px; color: #57524a; align-items: flex-start"><a href="/about">About</a><a href="/research">Research</a><a href="/pluricarb">PluriCarb</a><a href="/publications">Publications</a><a href="/contact">Contact</a></div>
 </div>
 
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 20px; border-top: 1px solid rgba(20,20,18,.10); font-size: 12px; color: #6b665d"><span>© 2026 Wesley Maraire</span><span>Privacy · Accessibility</span></div>
@@ -121,5 +121,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </div>
 
 <script src="/js/site.js"></script>
+<script src="/js/nav.js" defer></script>
 </body>
 </html>
