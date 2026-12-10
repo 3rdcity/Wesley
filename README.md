@@ -65,6 +65,16 @@ The News page and every story redirect to the homepage, News is out of the menu 
 
 `public/css/site.css` holds the small-screen fixes shared by every page (the pages themselves use inline styles from the design export). Under 760px the menu collapses behind a Menu button (`public/js/nav.js`), big titles shrink to fit, section spacing tightens and tap targets are at least 44px. Without JavaScript the full menu stays visible.
 
+## Animations
+
+Also in `public/css/site.css` and `public/js/nav.js`:
+
+- Every page fades in as it opens, and big titles rise in.
+- Sections and cards fade up as they scroll into view, with cards in a row arriving one after another. Anything already on screen when the page opens is left alone, so nothing flickers.
+- **Home hero:** the photo eases in from a slight zoom on load, then slowly drifts in and out. Scrolling past it adds a little more zoom. Only the photo moves, never the text. The headline, line and button rise in one after another.
+- Buttons lift slightly on hover. Image tiles lift, and photos in cards zoom a touch.
+- Everything is switched off for people whose device is set to reduce motion. They get the original static page.
+
 ## Forms
 
 The contact form and the "updates" newsletter signup still use Netlify Forms, as before. After the first deploy, turn on form detection and email notifications under Site configuration → Forms.
