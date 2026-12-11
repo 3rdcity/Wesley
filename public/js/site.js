@@ -56,7 +56,7 @@
     var byline = h("p", { style: "margin:6px 0 0;font-size:14px;color:" + MUTED });
     [p.authors, venue, p.details].filter(Boolean).forEach(function (x, i) { if (i) add(byline, " · "); add(byline, x); });
     var links = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px" },
-      p.url ? link(p.url, p.kind === "publication" && (p.doi || p.pdf_url) ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
+      p.url ? link(p.url, p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
       p.pdf_url ? link(p.pdf_url, "PDF", "color:" + MUTED + ";border-bottom:1px solid currentColor") : null,
       p.doi ? h("span", { style: "color:" + FAINT }, "DOI " + p.doi) : null);
     return h("article", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 48px;padding:28px 0;border-top:1px solid " + RULE },
