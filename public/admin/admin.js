@@ -553,11 +553,6 @@
             h("div", { class: "meta" }, meta)),
           h("div", { class: "acts" },
             h("span", { class: "pill " + x.status, style: "margin-right:6px" }, x.status === "published" ? "Live" : "Draft"),
-            h("button", { class: "icon-btn" + (x.home ? " on" : ""), type: "button", title: x.home ? "On the homepage. Click to remove" : "Show on the homepage", "aria-pressed": String(Boolean(x.home)),
-              onclick: function () {
-                api("PUT", "/api/admin/publications/" + x.id, Object.assign({}, x, { home: !x.home }))
-                  .then(function (r) { Object.assign(x, r.item); toast(r.item.home ? "Added to the homepage" : "Removed from the homepage"); paint(); }).catch(fail);
-              } }, icon("homeflag")),
             h("button", { class: "icon-btn", type: "button", title: x.status === "published" ? "Unpublish" : "Publish",
               onclick: function () { togglePublish("publications", x, function (it) { Object.assign(x, it); paint(); }); } }, icon(x.status === "published" ? "eyeoff" : "eye")),
             h("button", { class: "icon-btn", type: "button", title: "Move up", disabled: !sameUp, onclick: function () { move(sorted, i, -1); } }, icon("up")),
@@ -672,10 +667,8 @@
             text(m, "url", isPub ? "Link to the article" : isWs ? "Link to the programme or event page" : "Link (event page, recording, course page)", { max: 500, placeholder: "https://" }),
             isPub ? text(m, "pdf_url", "Open-access PDF", { max: 500, placeholder: "https://", hint: "Optional. Shown as a separate “PDF” link." }) : null,
             isPub ? text(m, "doi", "DOI", { max: 200, placeholder: "10.xxxx/xxxxx" }) : null)),
-          isWs ? null : h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, isTalk ? "An event photo. Used on the talks list and the homepage." : "Used on the homepage card. Publications without one show a plain tile."),
+          isWs ? null : h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, isTalk ? "An event photo. Talks without one show as text only." : "Optional. Not shown on the public pages at the moment."),
             imageField(m, "image", "image_alt", "Photo")),
-          isWs ? null : h("div", { class: "card" }, h("h2", null, "Homepage"),
-            check(m, "home", "Show in “Latest work” on the homepage", "The homepage shows three at a time, with filter buttons for each kind.")),
           h("div", { class: "card" }, h("h2", null, "How it reads"), h("p", { class: "sub" }, "A citation-style preview."), cite),
         ]);
         paintCite();
@@ -872,7 +865,6 @@
     { key: "orcid_url", label: "ORCID", placeholder: "https://orcid.org/0000-0000-0000-0000" },
     { key: "scholar_url", label: "Google Scholar", placeholder: "https://scholar.google.com/citations?user=…" },
     { key: "linkedin_url", label: "LinkedIn", placeholder: "https://www.linkedin.com/in/…" },
-    { key: "cv_url", label: "CV (PDF)", placeholder: "https://… or upload the PDF somewhere public" },
   ];
 
   function fmtTitle(m, title) {

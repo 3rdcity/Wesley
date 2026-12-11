@@ -18,7 +18,7 @@ export const PROFILE_KEYS = ["orcid_url", "scholar_url", "linkedin_url", "cv_url
 export const DEFAULT_SEO = {
   site_name: "Wesley Maraire",
   title_format: "{site} — {title}",
-  default_description: "Wesley Maraire is a sociolegal researcher and Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, University of Copenhagen, working on access to justice and climate governance.",
+  default_description: "Wesley Maraire is a socio-legal scholar and Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, Faculty of Law, University of Copenhagen.",
   default_image: "/images/hero.jpg",
   site_url: "https://wesleymaraire.com",
   twitter_handle: "",
@@ -30,15 +30,15 @@ export const DEFAULT_SEO = {
     job_title: "Marie Skłodowska-Curie Postdoctoral Fellow",
     affiliation: "CLIMA – Centre for Climate Change Law and Governance, Faculty of Law, University of Copenhagen",
     image: "/images/wesley-portrait.jpg",
-    topics: ["Access to justice", "Climate governance", "Legal pluralism", "Law and inequality", "Institutional design", "Carbon capture and storage"],
+    topics: ["Legal pluralism", "Access to justice", "Dispute resolution", "Climate governance", "Carbon capture and storage", "Law and inequality", "Institutional design"],
   },
-  profiles: { orcid_url: "", scholar_url: "", linkedin_url: "", cv_url: "" },
+  profiles: { orcid_url: "https://orcid.org/0000-0002-0561-5886", scholar_url: "", linkedin_url: "https://www.linkedin.com/in/wesley-maraire/", cv_url: "" },
   pages: {
-    home: { title: "Sociolegal researcher", description: "", image: "", noindex: false },
-    about: { title: "About", description: "About Wesley Maraire, sociolegal researcher trained in law, sociology and political science.", image: "/images/wesley-portrait.jpg", noindex: false },
-    research: { title: "Research", description: "Research areas: access to justice, climate governance, legal pluralism, and law, inequality and institutional design.", image: "", noindex: false },
-    pluricarb: { title: "PluriCarb", description: "PluriCarb: a Marie Skłodowska-Curie project on cross-border carbon capture and storage governance in the North Sea.", image: "/images/north-sea.jpg", noindex: false },
-    publications: { title: "Publications & Talks", description: "Publications, talks and teaching by Wesley Maraire.", image: "", noindex: false },
+    home: { title: "Socio-legal scholar", description: "", image: "", noindex: false },
+    about: { title: "About", description: "About Wesley Maraire, socio-legal scholar trained in political science, sociology and law: positions, education, fellowships and languages.", image: "/images/wesley-portrait.jpg", noindex: false },
+    research: { title: "Research", description: "Research areas: access to justice and dispute resolution, climate and environmental governance, legal pluralism and decolonial theory, and law, inequality and institutional design.", image: "", noindex: false },
+    pluricarb: { title: "PluriCarb", description: "PluriCarb: Transnational Carbon Governance: Legal Pluralism and Cross-Border CCS Regulation in the North Sea. A Marie Skłodowska-Curie project at CLIMA.", image: "/images/north-sea.jpg", noindex: false },
+    publications: { title: "Publications & Talks", description: "Peer-reviewed articles, policy briefs, work in progress, talks, teaching and podcasts by Wesley Maraire.", image: "", noindex: false },
     workshops: { title: "Workshops", description: "Workshops and conferences where Wesley Maraire presents papers and chairs panels.", image: "", noindex: false },
     news: { title: "News", description: "News and updates from Wesley Maraire and the PluriCarb project.", image: "", noindex: false },
     contact: { title: "Contact", description: "Get in touch with Wesley Maraire about research partnerships, policy dialogue and speaking.", image: "", noindex: false },
@@ -53,15 +53,43 @@ export function pageKeyForPath(pathname) {
   return m ? m[1] : null;
 }
 
+// Earlier versions of the defaults. The live store saved a copy of the defaults
+// on first load, so a stored value that still equals an old default means
+// "never changed in the admin": the current default is used instead.
+const OLD_DEFAULTS = new Set([
+  "Wesley Maraire is a sociolegal researcher and Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, University of Copenhagen, working on access to justice and climate governance.",
+  "Sociolegal researcher",
+  "About Wesley Maraire, sociolegal researcher trained in law, sociology and political science.",
+  "Research areas: access to justice, climate governance, legal pluralism and natural resources.",
+  "Research areas: access to justice, climate governance, legal pluralism, and law, inequality and institutional design.",
+  "Publications, talks and teaching by Wesley Maraire.",
+  "PluriCarb: a Marie Skłodowska-Curie project on cross-border carbon capture and storage governance in the North Sea.",
+  JSON.stringify(["Access to justice", "Climate governance", "Legal pluralism", "Natural resources", "Carbon capture and storage"]),
+  JSON.stringify(["Access to justice", "Climate governance", "Legal pluralism", "Law and inequality", "Institutional design", "Carbon capture and storage"]),
+]);
+const isOld = (v) => OLD_DEFAULTS.has(typeof v === "string" ? v : JSON.stringify(v));
+
+// Fill in defaults: missing keys, values still equal to an old default, and
+// empty profile links (so the known ORCID and LinkedIn show until changed).
+function withDefaults(defaults, stored, emptyIsDefault = false) {
+  const out = { ...defaults };
+  for (const [k, v] of Object.entries(stored || {})) {
+    if (isOld(v)) continue;
+    if (emptyIsDefault && v === "" && defaults[k]) continue;
+    out[k] = v;
+  }
+  return out;
+}
+
 export function mergeSeo(stored) {
   const s = stored && typeof stored === "object" ? stored : {};
   const pages = {};
-  for (const k of PAGE_KEYS) pages[k] = { ...DEFAULT_SEO.pages[k], ...((s.pages || {})[k] || {}) };
+  for (const k of PAGE_KEYS) pages[k] = withDefaults(DEFAULT_SEO.pages[k], (s.pages || {})[k]);
+  const { person, profiles, pages: _p, ...top } = s;
   return {
-    ...DEFAULT_SEO,
-    ...s,
-    person: { ...DEFAULT_SEO.person, ...(s.person || {}) },
-    profiles: { ...DEFAULT_SEO.profiles, ...(s.profiles || {}) },
+    ...withDefaults(DEFAULT_SEO, top),
+    person: withDefaults(DEFAULT_SEO.person, person),
+    profiles: withDefaults(DEFAULT_SEO.profiles, profiles, true),
     pages,
   };
 }
@@ -127,7 +155,8 @@ export function publicationLd(pub, person) {
   const t = pub.type || "";
   const type = /book chapter/i.test(t) ? "Chapter" : /^book$/i.test(t) ? "Book"
     : /thesis|dissertation/i.test(t) ? "Thesis"
-    : /media|blog|op-ed|news/i.test(t) ? "Article"
+    : /book review/i.test(t) ? "Review"
+    : /media|blog|op-ed|news|public writing/i.test(t) ? "Article"
     : /article|paper|brief|report/i.test(t) ? "ScholarlyArticle" : "CreativeWork";
   const authors = String(pub.authors || person.name).split(/\s*(?:,|;|\band\b|&)\s*/).filter(Boolean)
     .map((n) => (n === person.name ? { "@id": person["@id"] } : { "@type": "Person", name: n }));
@@ -191,7 +220,8 @@ export function buildMeta({ kind, pageKey, item, publications, seo: rawSeo, requ
     }
     if (pageKey === "about") meta.jsonld.push({ "@context": "https://schema.org", "@type": "ProfilePage", url: canonical, mainEntity: person });
     if (pageKey === "publications" && publications && publications.length) {
-      const pubs = publications.filter((p) => p.kind === "publication");
+      // Work that isn't out yet stays out of the structured list.
+      const pubs = publications.filter((p) => p.kind === "publication" && !/forthcoming|under review|in preparation/i.test(p.type || ""));
       if (pubs.length) meta.jsonld.push({
         "@context": "https://schema.org",
         "@type": "ItemList",

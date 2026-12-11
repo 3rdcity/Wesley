@@ -1,3 +1,4 @@
+[hidden]{display:none !important}
 /* Shared phone and tablet fixes. The pages use inline styles from the
  * design export, so the overrides below need !important. */
 
@@ -129,3 +130,9 @@
 @keyframes wm-rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @keyframes wm-hero-in { from { transform: scale(1.14); } to { transform: scale(1); } }
 @keyframes wm-hero-drift { from { transform: scale(1); } to { transform: scale(1.07) translate3d(-1%, -1%, 0); } }
+
+/* Click-to-load players (nav.js) */
+.wm-embed-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#141412;color:#f5f2ec;font:inherit;font-size:14px;cursor:pointer}
+.wm-embed-btn:hover{background:#8a6a3e}
+.wm-embed-note{margin:10px 0 0;font-size:13px;color:#6b665d}
+.wm-embed-note a{color:#8a6a3e;border-bottom:1px solid currentColor}

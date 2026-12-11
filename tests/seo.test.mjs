@@ -30,20 +30,21 @@ test("profile links become sameAs on the person", () => {
   const seo = { profiles: { orcid_url: "https://orcid.org/0000-0001-2345-6789", scholar_url: "", linkedin_url: "", cv_url: "/media/cv.pdf" } };
   const m = buildMeta({ kind: "page", pageKey: "home", seo, requestUrl: URL_("/") });
   const person = m.jsonld.find((j) => j["@type"] === "ProfilePage").mainEntity;
-  assert.deepEqual(person.sameAs, ["https://orcid.org/0000-0001-2345-6789"]);
+  // An empty LinkedIn falls back to the known default address.
+  assert.deepEqual(person.sameAs, ["https://orcid.org/0000-0001-2345-6789", "https://www.linkedin.com/in/wesley-maraire/"]);
 });
 
 test("publications page lists scholarly articles with DOIs", () => {
   const m = buildMeta({ kind: "page", pageKey: "publications", publications: pubs, seo: {}, requestUrl: URL_("/publications") });
   const list = m.jsonld.find((j) => j["@type"] === "ItemList");
-  assert.equal(list.itemListElement.length, pubs.filter((p) => p.kind === "publication").length);
+  assert.equal(list.itemListElement.length, pubs.filter((p) => p.kind === "publication" && !/forthcoming|under review|in preparation/i.test(p.type)).length);
   const types = list.itemListElement.map((x) => x.item["@type"]);
-  assert.ok(types.includes("Thesis") && types.includes("Article"));
-  const first = list.itemListElement[0].item;
+  assert.ok(types.includes("Thesis") && types.includes("Article") && types.includes("Review"));
+  const first = list.itemListElement.map((x) => x.item).find((x) => x.identifier && x.identifier.value === "10.1017/S0021855324000251");
   assert.equal(first["@type"], "ScholarlyArticle");
   assert.equal(first.isPartOf.name, "Journal of African Law");
   assert.equal(first.identifier.value, "10.1017/S0021855324000251");
-  assert.equal(first.datePublished, "2024");
+  assert.equal(first.datePublished, "2025");
 });
 
 test("co-authors are split out", () => {
@@ -100,4 +101,17 @@ test("cleanSeo validates and accepts pasted verification tags", () => {
   assert.throws(() => cleanSeo({ ...mergeSeo({}), profiles: { orcid_url: "http://orcid.org/x" } }), /must start with https/);
   assert.throws(() => cleanSeo({ ...mergeSeo({}), profiles: { orcid_url: "javascript:alert(1)" } }), /must start with/);
   assert.deepEqual(cleanSeo({ ...mergeSeo({}), person: { topics: "A\nB" } }).person.topics, ["A", "B"]);
+});
+
+test("stored values that still equal an old default pick up the new default", () => {
+  const merged = mergeSeo({
+    default_description: "Wesley Maraire is a sociolegal researcher and Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, University of Copenhagen, working on access to justice and climate governance.",
+    pages: { research: { description: "Research areas: access to justice, climate governance, legal pluralism and natural resources." }, about: { description: "My own words" } },
+    profiles: { orcid_url: "", scholar_url: "" },
+  });
+  assert.match(merged.default_description, /socio-legal scholar/);
+  assert.match(merged.pages.research.description, /institutional design/);
+  assert.equal(merged.pages.about.description, "My own words");
+  assert.equal(merged.profiles.orcid_url, "https://orcid.org/0000-0002-0561-5886");
+  assert.equal(merged.profiles.scholar_url, "");
 });

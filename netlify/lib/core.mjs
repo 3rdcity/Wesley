@@ -30,6 +30,11 @@ export const limitStore = () => getStore({ name: "ratelimits", consistency: "str
 // Items added to content/*.json later (by id) are merged into a store that was
 // already seeded, once each. The ids offered so far are kept under "_seeded/<name>",
 // so an item deleted in the admin never comes back.
+//
+// To push a correction to an item that's already live, raise its "rev" in the
+// JSON. The next read replaces the live copy with the bundled one (once per rev;
+// applied revs are kept under "_seedrev/<name>"). Items deleted in the admin
+// stay deleted.
 const FIRST_SEED_IDS = ["pub-adr-africa", "pub-access-justice-zim", "clima-fellowship"];
 
 export async function readDoc(name) {
@@ -39,23 +44,42 @@ export async function readDoc(name) {
   if (data === null || data === undefined) {
     const fresh = structuredClone(seed); // arrays, except "seo" (an object)
     await store.setJSON(name, fresh);
-    if (Array.isArray(fresh)) await store.setJSON(`_seeded/${name}`, fresh.map((x) => x.id));
+    if (Array.isArray(fresh)) {
+      await store.setJSON(`_seeded/${name}`, fresh.map((x) => x.id));
+      await store.setJSON(`_seedrev/${name}`, Object.fromEntries(fresh.filter((x) => x.rev).map((x) => [x.id, x.rev])));
+    }
     return fresh;
   }
   if (!Array.isArray(data) || !Array.isArray(seed)) return data;
-  return mergeNewSeeds(store, name, data, seed);
+  return syncSeeds(store, name, data, seed);
 }
 
-async function mergeNewSeeds(store, name, data, seed) {
+async function syncSeeds(store, name, data, seed) {
   const offered = new Set((await store.get(`_seeded/${name}`, { type: "json" })) ?? FIRST_SEED_IDS);
+  const revs = (await store.get(`_seedrev/${name}`, { type: "json" })) ?? {};
   const fresh = seed.filter((x) => !offered.has(x.id));
-  if (!fresh.length) return data;
-  const have = new Set(data.map((x) => x.id));
-  let order = data.reduce((m, x) => Math.max(m, x.order ?? 0), -1);
-  for (const x of fresh) if (!have.has(x.id)) data.push({ ...structuredClone(x), order: ++order });
-  for (const x of fresh) offered.add(x.id);
+  const revised = seed.filter((x) => offered.has(x.id) && (x.rev ?? 0) > (revs[x.id] ?? 0));
+  if (!fresh.length && !revised.length) return data;
+
+  const byId = new Map(data.map((x, i) => [x.id, i]));
+  for (const x of revised) {
+    if (byId.has(x.id)) data[byId.get(x.id)] = structuredClone(x);
+    revs[x.id] = x.rev;
+  }
+  for (const x of fresh) {
+    if (!byId.has(x.id)) data.push(structuredClone(x));
+    offered.add(x.id);
+    if (x.rev) revs[x.id] = x.rev;
+  }
+  // Bundled items take the bundled order; anything added in the admin keeps its place after them.
+  const seedOrder = new Map(seed.map((x, i) => [x.id, i]));
+  let next = seed.length;
+  for (const x of data) x.order = seedOrder.has(x.id) ? seedOrder.get(x.id) : next++;
+  data.sort((a, b) => a.order - b.order);
+
   await store.setJSON(name, data);
   await store.setJSON(`_seeded/${name}`, [...offered]);
+  await store.setJSON(`_seedrev/${name}`, revs);
   return data;
 }
 

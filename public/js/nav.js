@@ -23,13 +23,11 @@
   window.matchMedia("(min-width: 761px)").addEventListener("change", function (m) { if (m.matches) set(false); });
 })();
 
-/* Profile links: the design's #orcid, #scholar, #linkedin and #cv placeholders
- * point at the real addresses once they're filled in under Admin → SEO.
- * Until then they stay as they are. */
+/* Profile links (ORCID, LinkedIn, Google Scholar) follow Admin → SEO → Profile
+ * links. The HTML carries the known addresses; a link with no address is hidden. */
 (function () {
   "use strict";
-  var MAP = { "#orcid": "orcid_url", "#scholar": "scholar_url", "#linkedin": "linkedin_url", "#cv": "cv_url" };
-  var links = Array.prototype.filter.call(document.querySelectorAll("a[href^='#']"), function (a) { return MAP[a.getAttribute("href")]; });
+  var links = document.querySelectorAll("a[data-wm-profile]");
   if (!links.length || !window.fetch) return;
   fetch("/api/public?include=none", { headers: { accept: "application/json" } })
     .then(function (r) { return r.ok ? r.json() : null; })
@@ -37,9 +35,10 @@
       var p = d && d.profiles;
       if (!p) return;
       links.forEach(function (a) {
-        var u = p[MAP[a.getAttribute("href")]];
-        if (!u) return;
+        var u = p[a.getAttribute("data-wm-profile")];
+        if (!u) { a.hidden = true; return; }
         a.href = u;
+        a.hidden = false;
         if (/^https?:/.test(u)) { a.target = "_blank"; a.rel = "noopener"; }
       });
     })
@@ -118,4 +117,43 @@
   }
   window.addEventListener("scroll", function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   update();
+})();
+
+/* Click-to-load players. A [data-wm-embed] box shows a button first; the
+ * third-party player (and its cookies) only loads when someone presses it. */
+(function () {
+  "use strict";
+  document.querySelectorAll("[data-wm-embed]").forEach(function (box) {
+    var src = box.getAttribute("data-wm-embed");
+    var title = box.getAttribute("data-wm-embed-title") || "Player";
+    var height = box.getAttribute("data-wm-embed-height") || "352";
+    var host = "";
+    try { host = new URL(src).hostname.replace(/^embed\.|^www\./, ""); } catch (e) { return; }
+    var fallback = box.innerHTML;
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "wm-embed-btn";
+    btn.innerHTML = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"></path></svg><span>Load the player</span>';
+    btn.setAttribute("aria-label", "Load the player: " + title);
+    var note = document.createElement("p");
+    note.className = "wm-embed-note";
+    note.textContent = "This loads content from " + host + ", which may set cookies. ";
+    note.insertAdjacentHTML("beforeend", fallback);
+    box.innerHTML = "";
+    box.appendChild(btn);
+    box.appendChild(note);
+    btn.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.src = src;
+      f.title = title;
+      f.height = height;
+      f.loading = "lazy";
+      f.allow = "autoplay *; encrypted-media *; clipboard-write";
+      f.setAttribute("sandbox", "allow-forms allow-popups allow-same-origin allow-scripts allow-storage-access-by-user-activation allow-top-navigation-by-user-activation");
+      f.style.cssText = "display:block;width:100%;max-width:760px;border:0;border-radius:14px;overflow:hidden;background:#ece7de";
+      box.innerHTML = "";
+      box.appendChild(f);
+      f.focus();
+    });
+  });
 })();

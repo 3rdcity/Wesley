@@ -21,7 +21,7 @@ The talks, teaching, theses and the BusinessTech piece came from Wesley's NVA re
 | Section | What you can do |
 | --- | --- |
 | Dashboard | Counts of publications, talks, teaching and news (live vs draft), recently edited items, quick-add buttons. |
-| Publications & talks | One list for all four kinds (publications, talks, teaching, workshops), with tabs and search. Add, edit, publish/unpublish, delete. **Fill from DOI** pulls title, authors, journal, volume and year from Crossref. Fields: type, title, authors, journal/host/institution, details, year, date or term, city, summary, link, open-access PDF, DOI, image + alt text. The house icon puts an item in "Latest work" on the homepage. Arrows reorder items within the same year. Workshops show on their own page, `/workshops`, and never on the homepage. |
+| Publications & talks | One list for all four kinds (publications, talks, teaching, workshops), with tabs and search. Add, edit, publish/unpublish, delete. **Fill from DOI** pulls title, authors, journal, volume and year from Crossref. Fields: type, title, authors, journal/host/institution, details, year, date or term, city, summary, link, open-access PDF, DOI, image + alt text. Arrows reorder items within the same year. Workshops show on their own page, `/workshops`. The Type decides which heading a publication sits under on the Publications page. |
 | News articles | Headline, web address, summary, category (Announcement / Media / Event), date, source, Markdown story with preview, tags, lead image with alt text and caption, an optional external link for coverage on other sites, search title/description with a Google preview. The star marks the one featured story. |
 
 | SEO | Health check (missing or over-long descriptions, profile links not set, publications without a DOI or summary). Site settings: site name, title style, default description and share image, main domain, Google and Bing verification codes, a switch to hide the whole site from search. Wesley's profile (name, job title, affiliation, research topics, portrait) and profile links (ORCID, Google Scholar, LinkedIn, CV). Title, description, share image and "hide from search" for each page, with a Google preview. Links to the sitemap and robots.txt. |
@@ -34,13 +34,23 @@ Everything starts as a draft until you press **Publish**. Images are resized in 
 
 Each page keeps its original static HTML. `public/js/site.js` fetches `/api/public` and swaps in live content wherever an element has `data-wm-render`:
 
-- **Home**: "Latest work" cards (items marked for the homepage, with the All / Publications / Talks / Teaching filters; empty filters are hidden) and the two "From the project" news cards (featured first).
-- **Publications**: the publications list, plus Talks & Events and Teaching sections, which only appear once they have entries.
+- **Home**: the "From the project" news cards (hidden with News). The three "Selected publications" and the public engagement links are written into `index.html`, as the content brief specified them.
+- **Publications**: publications grouped under headings by their **Type** (Peer-reviewed articles, Book reviews, Doctoral thesis, Policy briefs, Forthcoming and work in progress, Working paper, Public writing; the order and the matching words are in `PUB_GROUPS` in `site.js`), then Selected talks and Teaching. Policy engagement and Podcasts are written into the page. Section numbers follow whichever sections show.
+- **Workshops**: every item of the Workshop kind.
 - **News** (hidden for now): the featured story, and the "All updates" grid with working category filters.
 - **`/news/<slug>`**: one template (`article.html`) for every story. Its SEO tags are written server-side (see "How SEO works"). Unknown slugs return a real 404.
 - `/sitemap.xml` and `/robots.txt` are generated (see "How SEO works").
 
-If the API is down, the built-in markup stays.
+If the API is down, the built-in markup stays. The built-in lists on Publications and Workshops are a snapshot of the seed content, so they read correctly before the script runs.
+
+### Pushing content changes to the live site
+
+The live site keeps its own copy of the content in Netlify Blobs, so editing `public/content/*.json` doesn't change what's already live. Two exceptions, handled on the next page load after a deploy:
+
+- **New items** (an `id` the site hasn't seen) are added once.
+- **Corrected items**: raise the item's `"rev"` number and the live copy is replaced by the one in the file, once. Anything deleted in the admin stays deleted. Edits made in the admin after that are kept.
+
+SEO settings work the same way: a stored value that still equals an old default (listed in `OLD_DEFAULTS` in `netlify/lib/seo.js`) picks up the new default. Anything changed in Admin → SEO is left alone.
 
 ## How SEO works
 
@@ -128,10 +138,20 @@ tests/                  Unit tests for validation and SEO
 - Everything is validated on the server. Links only allow `/…`, `https://`, `mailto:` and `tel:`. Article Markdown is sanitised with DOMPurify before it's shown.
 - `/admin` is `noindex`, disallowed in robots.txt and has a strict Content Security Policy.
 
+## Privacy
+
+- Fonts (Archivo, Outfit) are self-hosted from `public/fonts/` with `public/css/fonts.css`. No page loads anything from Google.
+- Podcast players are click-to-load: a `data-wm-embed` box shows a "Load the player" button and only then loads the third-party iframe (`nav.js`).
+- There's no analytics and the public site sets no cookies. `/privacy` and `/accessibility` describe this. Review both before launch.
+
 ## Still to fill in before launch
 
-- Placeholders in [square brackets] on About, Research and PluriCarb (positions, education, PluriCarb dates and outputs)
-- ORCID, Google Scholar, LinkedIn and CV links: add them in Admin → SEO → Profile links. The buttons on the site go nowhere until then
-- EU emblem and Horizon Europe funding statement with the grant number (required for MSCA-funded projects)
-- Talks and teaching: the design had placeholder cards. They've been taken out; add the real ones in the admin and the sections appear
-- A lead image for the CLIMA fellowship story (the design called for a photo of Wesley at CLIMA)
+- The Zenodo deposit title (PluriCarb → Publications & briefs; DOI 10.5281/zenodo.23269469 is already there)
+- The Climate Show episode link, once published (Publications → Podcasts has a reserved slot)
+- The exact Unequal Worlds episode link for the Michael Grubb conversation. The player shows the whole show until then
+- YouTube or LawTransform videos to link
+- Google Scholar profile, if there is one (Admin → SEO → Profile links). The Scholar link stays hidden until it's set
+- The Leiden UniSoc programme (Workshops)
+- A replacement photo for strand 04 on Research (it still uses the river photo from the old Natural Resources strand)
+- The official "Funded by the European Union" emblem file. PluriCarb has a drawn EU flag with the text beside it. Swap in the official artwork from the EU's download page if preferred
+- A lead image for the CLIMA fellowship story (News is hidden, so not urgent)

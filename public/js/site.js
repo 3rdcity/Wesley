@@ -57,13 +57,15 @@
     var byline = h("p", { style: "margin:6px 0 0;font-size:14px;color:" + MUTED });
     (ws ? [venue, p.details, p.city] : [p.authors, venue, p.details]).filter(Boolean).forEach(function (x, i) { if (i) add(byline, " · "); add(byline, x); });
     var links = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px" },
-      p.url ? link(p.url, ws ? (/\.pdf($|[?#])/i.test(p.url) ? "Programme (PDF)" : "Event page") : p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
+      p.url ? link(p.url, ws ? (/\.pdf($|[?#])/i.test(p.url) ? "Programme (PDF)" : "Event page") : p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? (/policy brief/i.test(p.type || "") ? "Read the policy briefs" : "Read the article") : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
       p.pdf_url ? link(p.pdf_url, "PDF", "color:" + MUTED + ";border-bottom:1px solid currentColor") : null,
       p.doi ? h("span", { style: "color:" + FAINT }, "DOI " + p.doi) : null);
     return h("article", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 48px;padding:28px 0;border-top:1px solid " + RULE },
       h("div", null,
         h("div", { class: "disp", style: "font-size:22px;line-height:1" }, p.when || String(p.year)),
-        h("div", { style: "margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:" + FAINT }, p.type)),
+        // Skip the type when the date label already says it ("Under review").
+        p.type && (p.when || "").toLowerCase().indexOf(p.type.toLowerCase()) === -1
+          ? h("div", { style: "margin-top:8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:" + FAINT }, p.type) : null),
       h("div", { style: "grid-column:span 3" },
         h("h3", { style: "margin:0;font-size:21px;font-weight:500;line-height:1.35" }, p.url ? link(p.url, p.title) : p.title),
         byline.childNodes.length ? byline : null,
@@ -78,7 +80,45 @@
       t.image ? frame(t.image, t.image_alt, "220px") : null,
       h("p", { style: "margin:16px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:" + FAINT }, meta),
       h("h3", { style: "margin:6px 0 0;font-size:18px;font-weight:500" }, t.url ? link(t.url, t.title) : t.title),
-      t.venue ? h("p", { style: "margin:4px 0 0;font-size:14px;color:" + MUTED }, t.venue) : null);
+      t.venue ? h("p", { style: "margin:4px 0 0;font-size:14px;color:" + MUTED }, t.venue) : null,
+      t.summary ? h("p", { style: "margin:8px 0 0;font-size:14px;color:" + MUTED }, t.summary) : null);
+  }
+
+  // Publications are grouped under headings by their type, in this order.
+  var PUB_GROUPS = [
+    ["Peer-reviewed articles", /journal article|peer.?review/i],
+    ["Book reviews", /book review/i],
+    ["Books and book chapters", /^book$|book chapter/i],
+    ["Doctoral thesis", /phd|doctoral/i],
+    ["Policy briefs", /policy brief/i,
+      ["Launched at the UN High-Level Political Forum, New York, July 2025. ",
+       "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published", "Read the policy briefs"]],
+    ["Forthcoming and work in progress", /forthcoming|under review|in preparation|in press|accepted/i],
+    ["Working paper", /working paper/i],
+    ["Reports", /report/i],
+    ["Public writing", /public writing|op-ed|blog|media|news|commentary/i],
+    ["Theses", /thesis|dissertation/i],
+  ];
+
+  function groupFor(p) {
+    for (var i = 0; i < PUB_GROUPS.length; i++) if (PUB_GROUPS[i][1].test(p.type || "")) return i;
+    return PUB_GROUPS.length; // "Other publications"
+  }
+
+  function renderPublicationList(list, pubs) {
+    var buckets = {};
+    pubs.forEach(function (p) { var g = groupFor(p); (buckets[g] = buckets[g] || []).push(p); });
+    var out = [];
+    Object.keys(buckets).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g) {
+      var def = PUB_GROUPS[g] || ["Other publications"];
+      var head = h("div", { style: "margin-top:" + (out.length ? "64px" : "0") },
+        h("h3", { style: "margin:0;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:" + FAINT }, def[0]));
+      if (def[2]) add(head, h("p", { style: "margin:10px 0 0;font-size:14px;color:" + MUTED }, def[2][0], link(def[2][1], def[2][2], "color:" + ACCENT + ";border-bottom:1px solid currentColor")));
+      out.push(head);
+      buckets[g].forEach(function (p) { out.push(publicationRow(p)); });
+      out.push(h("div", { style: "border-top:1px solid " + RULE }));
+    });
+    fill(list, out);
   }
 
   function renderPublicationsPage(items) {
@@ -86,18 +126,25 @@
     var talks = items.filter(function (x) { return x.kind === "talk"; });
     var teaching = items.filter(function (x) { return x.kind === "teaching"; });
     var list = $('[data-wm-render="publications"]');
-    if (list) fill(list, pubs.map(publicationRow).concat(h("div", { style: "border-top:1px solid " + RULE })));
-    var n = 1;
+    if (list) renderPublicationList(list, pubs);
     [["talks", talks, talkCard], ["teaching", teaching, publicationRow]].forEach(function (s) {
       var section = $('[data-wm-section="' + s[0] + '"]');
       if (!section) return;
       section.hidden = !s[1].length;
       if (!s[1].length) return;
-      n++;
-      var num = section.querySelector("[data-wm-num]");
-      if (num) num.textContent = ("0" + n).slice(-2);
       fill($('[data-wm-render="' + s[0] + '"]'), s[1].map(s[2]));
       if (s[0] === "teaching") add($('[data-wm-render="teaching"]'), h("div", { style: "border-top:1px solid " + RULE }));
+    });
+    numberSections();
+  }
+
+  // Section numbers (01, 02…) follow whichever sections are showing.
+  function numberSections() {
+    var n = 0;
+    document.querySelectorAll("[data-wm-num]").forEach(function (el) {
+      var sec = el.closest("section");
+      if (sec && sec.hidden) return;
+      n++; el.textContent = ("0" + n).slice(-2);
     });
   }
 

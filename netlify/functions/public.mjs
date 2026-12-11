@@ -20,7 +20,7 @@ const byDate = (a, b) => {
   return byOrder(a, b);
 };
 
-const stripInternal = ({ status, order, created_at, updated_at, ...rest }) => rest;
+const stripInternal = ({ status, order, rev, created_at, updated_at, ...rest }) => rest;
 
 export default handle(async (req) => {
   if (req.method !== "GET") return error(405, "Method not allowed.");
