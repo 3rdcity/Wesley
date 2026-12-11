@@ -79,7 +79,7 @@ Also in `public/css/site.css` and `public/js/nav.js`:
 
 ## Forms
 
-The contact form and the "updates" newsletter signup still use Netlify Forms, as before. After the first deploy, turn on form detection and email notifications under Site configuration → Forms.
+The contact form still uses Netlify Forms, as before. (There's no newsletter signup.) After the first deploy, turn on form detection and email notifications under Site configuration → Forms.
 
 ## Running it locally
 
