@@ -44,7 +44,7 @@ export const config = {
   path: [
     "/", "/index.html",
     "/about", "/about.html", "/research", "/research.html", "/pluricarb", "/pluricarb.html",
-    "/publications", "/publications.html", "/news", "/news.html", "/contact", "/contact.html",
+    "/publications", "/publications.html", "/workshops", "/workshops.html", "/news", "/news.html", "/contact", "/contact.html",
     "/news/*",
   ],
   cache: "manual",

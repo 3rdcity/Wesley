@@ -100,11 +100,13 @@
     { id: "publication", label: "Publication", plural: "Publications" },
     { id: "talk", label: "Talk", plural: "Talks" },
     { id: "teaching", label: "Teaching", plural: "Teaching" },
+    { id: "workshop", label: "Workshop", plural: "Workshops" },
   ];
   var WORK_TYPES = {
     publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "PhD thesis", "Master's dissertation", "Media article", "Op-ed", "Blog post"],
     talk: ["Talk", "Conference talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
     teaching: ["Course", "Seminar", "Guest lecture", "Supervision"],
+    workshop: ["Paper", "Panel chair", "Discussant", "Keynote", "Organiser"],
   };
   var CATEGORIES = ["Announcement", "Media", "Event"];
   var BUNDLED = ["hero.jpg", "wesley-portrait.jpg", "legal.jpg", "access-to-justice.jpg", "climate.jpg", "north-sea.jpg", "natural-resources.jpg"]
@@ -622,7 +624,7 @@
             markDirty(); paintForm();
           } }, k.label);
         }));
-        var isPub = m.kind === "publication", isTalk = m.kind === "talk";
+        var isPub = m.kind === "publication", isTalk = m.kind === "talk", isWs = m.kind === "workshop", isEvent = isTalk || isWs;
         var listId = fid();
         var types = h("datalist", { id: listId }, WORK_TYPES[m.kind].map(function (t) { return h("option", { value: t }); }));
 
@@ -660,18 +662,19 @@
             types,
             isPub ? text(m, "authors", "Authors", { max: 500, placeholder: "Wesley Maraire, Co-author Name" }) : null,
             h("div", { class: "grid2" },
-              text(m, "venue", isPub ? "Journal or publisher" : isTalk ? "Conference or host" : "University or institution", { max: 200 }),
+              text(m, "venue", isPub ? "Journal or publisher" : isWs ? "Workshop or conference" : isTalk ? "Conference or host" : "University or institution", { max: 200 }),
               isPub ? text(m, "details", "Volume, issue, pages, publisher", { max: 200, placeholder: "vol. 20, no. 2" })
-                : isTalk ? text(m, "city", "City", { max: 80 }) : text(m, "details", "Level or programme", { max: 200, placeholder: "Master's, LLM" })),
-            !isPub ? text(m, "when", isTalk ? "Date" : "Term", { max: 60, placeholder: isTalk ? "12 May 2026" : "Spring 2026", hint: "Shown instead of the year, if you fill it in." }) : null,
+                : isEvent ? text(m, "city", "City", { max: 80 }) : text(m, "details", "Level or programme", { max: 200, placeholder: "Master's, LLM" })),
+            isWs ? text(m, "details", "Panel or session", { max: 200, placeholder: "Panel 2: Universities and Knowledge Production" }) : null,
+            !isPub ? text(m, "when", isEvent ? "Date" : "Term", { max: 60, placeholder: isEvent ? "12 May 2026" : "Spring 2026", hint: "Shown instead of the year, if you fill it in." }) : null,
             area(m, "summary", isPub ? "Abstract or short summary" : "Short description", { rows: 5, count: 600, max: 2000, hint: "A few plain sentences. Shown under the title." }))),
           h("div", { class: "card" }, h("h2", null, "Links"), h("p", { class: "sub" }, "Where people can read or watch it."), h("div", { class: "stack" },
-            text(m, "url", isPub ? "Link to the article" : "Link (event page, recording, course page)", { max: 500, placeholder: "https://" }),
+            text(m, "url", isPub ? "Link to the article" : isWs ? "Link to the programme or event page" : "Link (event page, recording, course page)", { max: 500, placeholder: "https://" }),
             isPub ? text(m, "pdf_url", "Open-access PDF", { max: 500, placeholder: "https://", hint: "Optional. Shown as a separate “PDF” link." }) : null,
             isPub ? text(m, "doi", "DOI", { max: 200, placeholder: "10.xxxx/xxxxx" }) : null)),
-          h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, isTalk ? "An event photo. Used on the talks list and the homepage." : "Used on the homepage card. Publications without one show a plain tile."),
+          isWs ? null : h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, isTalk ? "An event photo. Used on the talks list and the homepage." : "Used on the homepage card. Publications without one show a plain tile."),
             imageField(m, "image", "image_alt", "Photo")),
-          h("div", { class: "card" }, h("h2", null, "Homepage"),
+          isWs ? null : h("div", { class: "card" }, h("h2", null, "Homepage"),
             check(m, "home", "Show in “Latest work” on the homepage", "The homepage shows three at a time, with filter buttons for each kind.")),
           h("div", { class: "card" }, h("h2", null, "How it reads"), h("p", { class: "sub" }, "A citation-style preview."), cite),
         ]);
@@ -861,6 +864,7 @@
     { key: "research", label: "Research", path: "/research" },
     { key: "pluricarb", label: "PluriCarb", path: "/pluricarb" },
     { key: "publications", label: "Publications & Talks", path: "/publications" },
+    { key: "workshops", label: "Workshops", path: "/workshops" },
     { key: "news", label: "News", path: "/news", note: "The News page is hidden on the site for now, so this only matters once it's back." },
     { key: "contact", label: "Contact", path: "/contact" },
   ];

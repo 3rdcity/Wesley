@@ -53,10 +53,11 @@
 
   function publicationRow(p) {
     var venue = p.venue ? h("em", null, p.venue) : null;
+    var ws = p.kind === "workshop";
     var byline = h("p", { style: "margin:6px 0 0;font-size:14px;color:" + MUTED });
-    [p.authors, venue, p.details].filter(Boolean).forEach(function (x, i) { if (i) add(byline, " · "); add(byline, x); });
+    (ws ? [venue, p.details, p.city] : [p.authors, venue, p.details]).filter(Boolean).forEach(function (x, i) { if (i) add(byline, " · "); add(byline, x); });
     var links = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px" },
-      p.url ? link(p.url, p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
+      p.url ? link(p.url, ws ? (/\.pdf($|[?#])/i.test(p.url) ? "Programme (PDF)" : "Event page") : p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
       p.pdf_url ? link(p.pdf_url, "PDF", "color:" + MUTED + ";border-bottom:1px solid currentColor") : null,
       p.doi ? h("span", { style: "color:" + FAINT }, "DOI " + p.doi) : null);
     return h("article", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 48px;padding:28px 0;border-top:1px solid " + RULE },
@@ -100,6 +101,14 @@
     });
   }
 
+  function renderWorkshopsPage(items) {
+    var list = $('[data-wm-render="workshops"]');
+    if (!list) return;
+    var ws = items.filter(function (x) { return x.kind === "workshop"; });
+    fill(list, ws.length ? ws.map(publicationRow).concat(h("div", { style: "border-top:1px solid " + RULE }))
+      : [h("p", { style: "margin:0;padding:28px 0;color:" + MUTED }, "Nothing listed yet.")]);
+  }
+
   // ---------- home page ----------
 
   var KIND_FILTER = { publication: "pub", talk: "talk", teaching: "teach" };
@@ -115,6 +124,7 @@
   function renderHomeWork(items) {
     var box = $('[data-wm-render="home-work"]');
     if (!box) return;
+    items = items.filter(function (x) { return KIND_FILTER[x.kind]; }); // no workshops on the home page
     var shown = items.filter(function (x) { return x.home; });
     if (!shown.length) shown = items.slice(0, 3);
     fill(box, shown.map(homeWorkCard));
@@ -282,6 +292,7 @@
   get("/api/public").then(function (d) {
     var pubs = d.publications || [], articles = d.articles || [];
     renderPublicationsPage(pubs);
+    renderWorkshopsPage(pubs);
     renderHomeWork(pubs);
     renderHomeNews(articles);
     renderFeatured(articles);

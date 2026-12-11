@@ -5,12 +5,13 @@ import { HttpError } from "./core.mjs";
 import { PAGE_KEYS, PROFILE_KEYS } from "./seo.js";
 
 export const STATUSES = ["published", "draft"];
-export const KINDS = ["publication", "talk", "teaching"];
+export const KINDS = ["publication", "talk", "teaching", "workshop"];
 // Suggested labels per kind. The admin offers these, but any short label is allowed.
 export const WORK_TYPES = {
   publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "PhD thesis", "Master's dissertation", "Media article", "Op-ed", "Blog post"],
   talk: ["Talk", "Conference talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
   teaching: ["Course", "Seminar", "Guest lecture", "Supervision"],
+  workshop: ["Paper", "Panel chair", "Discussant", "Keynote", "Organiser"],
 };
 export const ARTICLE_CATEGORIES = ["Announcement", "Media", "Event"];
 

@@ -1,16 +1,16 @@
 // SEO helpers shared by the edge function (Deno) and the Node functions.
 // Plain JavaScript with no imports, so it runs in both runtimes.
 
-export const PAGE_KEYS = ["home", "about", "research", "pluricarb", "publications", "news", "contact"];
+export const PAGE_KEYS = ["home", "about", "research", "pluricarb", "publications", "workshops", "news", "contact"];
 
 export const PAGE_PATHS = {
   home: "/", about: "/about", research: "/research", pluricarb: "/pluricarb",
-  publications: "/publications", news: "/news", contact: "/contact",
+  publications: "/publications", workshops: "/workshops", news: "/news", contact: "/contact",
 };
 
 export const PAGE_LABELS = {
   home: "Home", about: "About", research: "Research", pluricarb: "PluriCarb",
-  publications: "Publications & Talks", news: "News", contact: "Contact",
+  publications: "Publications & Talks", workshops: "Workshops", news: "News", contact: "Contact",
 };
 
 export const PROFILE_KEYS = ["orcid_url", "scholar_url", "linkedin_url", "cv_url"];
@@ -39,6 +39,7 @@ export const DEFAULT_SEO = {
     research: { title: "Research", description: "Research areas: access to justice, climate governance, legal pluralism, and law, inequality and institutional design.", image: "", noindex: false },
     pluricarb: { title: "PluriCarb", description: "PluriCarb: a Marie Skłodowska-Curie project on cross-border carbon capture and storage governance in the North Sea.", image: "/images/north-sea.jpg", noindex: false },
     publications: { title: "Publications & Talks", description: "Publications, talks and teaching by Wesley Maraire.", image: "", noindex: false },
+    workshops: { title: "Workshops", description: "Workshops and conferences where Wesley Maraire presents papers and chairs panels.", image: "", noindex: false },
     news: { title: "News", description: "News and updates from Wesley Maraire and the PluriCarb project.", image: "", noindex: false },
     contact: { title: "Contact", description: "Get in touch with Wesley Maraire about research partnerships, policy dialogue and speaking.", image: "", noindex: false },
   },
@@ -48,7 +49,7 @@ export const DEFAULT_SEO = {
 export function pageKeyForPath(pathname) {
   const p = String(pathname || "/").replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   if (p === "/") return "home";
-  const m = p.match(/^\/(about|research|pluricarb|publications|news|contact)$/);
+  const m = p.match(/^\/(about|research|pluricarb|publications|workshops|news|contact)$/);
   return m ? m[1] : null;
 }
 
