@@ -102,8 +102,8 @@
     { id: "teaching", label: "Teaching", plural: "Teaching" },
   ];
   var WORK_TYPES = {
-    publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "Op-ed", "Blog post"],
-    talk: ["Talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
+    publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "PhD thesis", "Master's dissertation", "Media article", "Op-ed", "Blog post"],
+    talk: ["Talk", "Conference talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
     teaching: ["Course", "Seminar", "Guest lecture", "Supervision"],
   };
   var CATEGORIES = ["Announcement", "Media", "Event"];

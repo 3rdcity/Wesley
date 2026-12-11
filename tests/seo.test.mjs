@@ -36,7 +36,9 @@ test("profile links become sameAs on the person", () => {
 test("publications page lists scholarly articles with DOIs", () => {
   const m = buildMeta({ kind: "page", pageKey: "publications", publications: pubs, seo: {}, requestUrl: URL_("/publications") });
   const list = m.jsonld.find((j) => j["@type"] === "ItemList");
-  assert.equal(list.itemListElement.length, 2);
+  assert.equal(list.itemListElement.length, pubs.filter((p) => p.kind === "publication").length);
+  const types = list.itemListElement.map((x) => x.item["@type"]);
+  assert.ok(types.includes("Thesis") && types.includes("Article"));
   const first = list.itemListElement[0].item;
   assert.equal(first["@type"], "ScholarlyArticle");
   assert.equal(first.isPartOf.name, "Journal of African Law");

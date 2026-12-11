@@ -120,10 +120,14 @@ function personLd(seo, origin) {
 }
 
 // One publication -> schema.org. Journal articles become ScholarlyArticle,
-// books Book, chapters Chapter, everything else CreativeWork.
+// books Book, chapters Chapter, theses Thesis, media pieces Article,
+// everything else CreativeWork.
 export function publicationLd(pub, person) {
-  const type = /book chapter/i.test(pub.type) ? "Chapter" : /^book$/i.test(pub.type) ? "Book"
-    : /article|paper|brief|report|op-ed/i.test(pub.type || "") ? "ScholarlyArticle" : "CreativeWork";
+  const t = pub.type || "";
+  const type = /book chapter/i.test(t) ? "Chapter" : /^book$/i.test(t) ? "Book"
+    : /thesis|dissertation/i.test(t) ? "Thesis"
+    : /media|blog|op-ed|news/i.test(t) ? "Article"
+    : /article|paper|brief|report/i.test(t) ? "ScholarlyArticle" : "CreativeWork";
   const authors = String(pub.authors || person.name).split(/\s*(?:,|;|\band\b|&)\s*/).filter(Boolean)
     .map((n) => (n === person.name ? { "@id": person["@id"] } : { "@type": "Person", name: n }));
   const o = { "@type": type, name: pub.title, headline: pub.title.slice(0, 110), author: authors };

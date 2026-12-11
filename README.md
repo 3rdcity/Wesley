@@ -12,7 +12,9 @@ The public site plus an admin panel at `/admin` for managing publications, talks
 4. Point `wesleymaraire.com` at the site under Domain settings.
 5. Once it's live, add the site to Google Search Console, paste the verification code into Admin → SEO, and submit `/sitemap.xml`.
 
-On the first request the content store is seeded from `public/content/*.json` (the two journal articles and the CLIMA fellowship story). After that the admin is the source of truth. Editing those JSON files later won't change the live site.
+On the first request the content store is seeded from `public/content/*.json`. After that the admin is the source of truth: edits to existing items in those files won't reach the live site. New items (new `id`s) added to the JSON later are merged in once on the next read, so a store that's already live picks them up. Ids already offered are remembered in `_seeded/<name>`, so anything you delete in the admin stays deleted.
+
+The talks, teaching, theses and the BusinessTech piece came from Wesley's NVA research profile (nva.sikt.no/research-profile/1492487). Their links point to the NVA records. None have photos yet.
 
 ## What the admin does
 
@@ -110,7 +112,7 @@ public/                 Everything that gets published
   js/nav.js             Phone menu
   css/site.css          Shared phone/tablet styles
   js/vendor/            marked + DOMPurify, for Markdown articles
-  content/*.json        Seed content (first deploy only)
+  content/*.json        Seed content (new ids merge in once)
   images/               Site photography
 netlify/functions/      API: public, auth, admin (incl. DOI lookup), upload, media, sitemap
 netlify/edge-functions/ seo.js: writes SEO tags into every page

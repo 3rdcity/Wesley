@@ -8,8 +8,8 @@ export const STATUSES = ["published", "draft"];
 export const KINDS = ["publication", "talk", "teaching"];
 // Suggested labels per kind. The admin offers these, but any short label is allowed.
 export const WORK_TYPES = {
-  publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "Op-ed", "Blog post"],
-  talk: ["Talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
+  publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "PhD thesis", "Master's dissertation", "Media article", "Op-ed", "Blog post"],
+  talk: ["Talk", "Conference talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
   teaching: ["Course", "Seminar", "Guest lecture", "Supervision"],
 };
 export const ARTICLE_CATEGORIES = ["Announcement", "Media", "Event"];

@@ -56,7 +56,7 @@
     var byline = h("p", { style: "margin:6px 0 0;font-size:14px;color:" + MUTED });
     [p.authors, venue, p.details].filter(Boolean).forEach(function (x, i) { if (i) add(byline, " · "); add(byline, x); });
     var links = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px" },
-      p.url ? link(p.url, p.kind === "publication" ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
+      p.url ? link(p.url, p.kind === "publication" && (p.doi || p.pdf_url) ? "Read the article" : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
       p.pdf_url ? link(p.pdf_url, "PDF", "color:" + MUTED + ";border-bottom:1px solid currentColor") : null,
       p.doi ? h("span", { style: "color:" + FAINT }, "DOI " + p.doi) : null);
     return h("article", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 48px;padding:28px 0;border-top:1px solid " + RULE },
@@ -72,8 +72,9 @@
 
   function talkCard(t) {
     var meta = [t.when || t.year, t.city].filter(Boolean).join(" · ");
-    return h("article", null,
-      frame(t.image, t.image_alt, "220px"),
+    // No photo: skip the empty frame and draw a rule above the text instead.
+    return h("article", t.image ? null : { style: "border-top:1px solid " + RULE + ";padding-top:4px" },
+      t.image ? frame(t.image, t.image_alt, "220px") : null,
       h("p", { style: "margin:16px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:" + FAINT }, meta),
       h("h3", { style: "margin:6px 0 0;font-size:18px;font-weight:500" }, t.url ? link(t.url, t.title) : t.title),
       t.venue ? h("p", { style: "margin:4px 0 0;font-size:14px;color:" + MUTED }, t.venue) : null);
