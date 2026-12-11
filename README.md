@@ -130,7 +130,7 @@ tests/                  Unit tests for validation and SEO
 
 ## Still to fill in before launch
 
-- Placeholders in [square brackets] on About, Research and PluriCarb (positions, education, PluriCarb dates and outputs, Natural Resources description)
+- Placeholders in [square brackets] on About, Research and PluriCarb (positions, education, PluriCarb dates and outputs)
 - ORCID, Google Scholar, LinkedIn and CV links: add them in Admin → SEO → Profile links. The buttons on the site go nowhere until then
 - EU emblem and Horizon Europe funding statement with the grant number (required for MSCA-funded projects)
 - Talks and teaching: the design had placeholder cards. They've been taken out; add the real ones in the admin and the sections appear
