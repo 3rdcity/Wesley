@@ -20,8 +20,10 @@ The talks, teaching, theses and the BusinessTech piece came from Wesley's NVA re
 
 | Section | What you can do |
 | --- | --- |
-| Dashboard | Counts of publications, talks, teaching and news (live vs draft), recently edited items, quick-add buttons. |
-| Publications & talks | One list for all four kinds (publications, talks, teaching, workshops), with tabs and search. Add, edit, publish/unpublish, delete. **Fill from DOI** pulls title, authors, journal, volume and year from Crossref. Fields: type, title, authors, journal/host/institution, details, year, date or term, city, summary, link, open-access PDF, DOI, image + alt text. Arrows reorder items within the same year. Workshops show on their own page, `/workshops`. The Type decides which heading a publication sits under on the Publications page. |
+| Dashboard | Counts of publications, talks, teaching, workshops, research strands and news (live vs draft), recently edited items, quick-add buttons. |
+| Publications & talks | Publications, talks and teaching in one list, with tabs and search. Add, edit, publish/unpublish, delete. **Fill from DOI** pulls title, authors, journal, volume and year from Crossref. Fields: type, title, authors, journal/host/institution, details, year, date or term, city, summary, link, open-access PDF, DOI, image + alt text. Arrows reorder items within the same year. **Duplicate** copies an item into a new draft. The Type decides which heading a publication sits under on the Publications page. |
+| Workshops | The workshop entries (same collection as publications, `kind: "workshop"`) with their own list. Fields: role (Paper, Panel chair…), title, workshop or conference, panel or session, city, date, description, programme link. Shown on `/workshops`. |
+| Research | **Strands** (collection `strands`): title, summary, tags, photo + alt text, a list of related work (typed in, or picked from Publications), an optional button. Their order sets the numbering (01, 02…) and the `#area-N` anchors on `/research`, the anchor buttons, and the homepage tiles. **Communities** (collection `communities`): short name, full name, role, link, for the band at the bottom of `/research` (hidden when none are live). |
 | News articles | Headline, web address, summary, category (Announcement / Media / Event), date, source, Markdown story with preview, tags, lead image with alt text and caption, an optional external link for coverage on other sites, search title/description with a Google preview. The star marks the one featured story. |
 
 | SEO | Health check (missing or over-long descriptions, profile links not set, publications without a DOI or summary). Site settings: site name, title style, default description and share image, main domain, Google and Bing verification codes, a switch to hide the whole site from search. Wesley's profile (name, job title, affiliation, research topics, portrait) and profile links (ORCID, Google Scholar, LinkedIn, CV). Title, description, share image and "hide from search" for each page, with a Google preview. Links to the sitemap and robots.txt. |
@@ -122,7 +124,7 @@ public/                 Everything that gets published
   js/nav.js             Phone menu
   css/site.css          Shared phone/tablet styles
   js/vendor/            marked + DOMPurify, for Markdown articles
-  content/*.json        Seed content (new ids merge in once)
+  content/*.json        Seed content (new ids merge in once): publications, articles, strands, communities
   images/               Site photography
 netlify/functions/      API: public, auth, admin (incl. DOI lookup), upload, media, sitemap
 netlify/edge-functions/ seo.js: writes SEO tags into every page

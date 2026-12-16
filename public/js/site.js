@@ -314,6 +314,86 @@
 
   // ---------- boot ----------
 
+  // ---------- research strands + communities ----------
+  var ARROW = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"></path></svg>';
+  function arrow() { var s = h("span"); s.innerHTML = ARROW; return s.firstChild; }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function cssUrl(src) { return "url(\"" + String(src).replace(/["\\\n]/g, "") + "\")"; }
+  function strandImage(s, style) {
+    if (!s.image) return h("div", { class: "ph", "aria-hidden": "true", style: style });
+    return h("div", { class: "ph", role: "img", "aria-label": s.image_alt || s.title,
+      style: style + ";background-image:" + cssUrl(s.image) + ";background-size:cover;background-position:center" });
+  }
+
+  function strandArticle(s, i) {
+    var tag = "padding:4px 12px;border:1px solid rgba(20,20,18,.25);font-size:12px";
+    var text = h("div", null,
+      s.summary ? h("p", { style: "margin:0;color:" + MUTED + ";font-size:16px" }, s.summary) : null,
+      (s.tags || []).length ? h("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin-top:20px" },
+        s.tags.map(function (t) { return h("span", { style: tag }, t); })) : null,
+      s.link_url ? link(s.link_url, s.link_label || "Read more", "display:inline-block;margin-top:20px;font-size:13px;color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
+      (s.related || []).length ? h("div", { style: "margin-top:24px;display:flex;flex-direction:column;gap:10px;font-size:14px" },
+        h("span", { style: "color:" + FAINT + ";font-size:12px;text-transform:uppercase;letter-spacing:.1em" }, s.related_label || "Related publications"),
+        s.related.map(function (r) {
+          return [r.url ? link(r.url, r.title, "color:" + ACCENT + ";text-decoration:underline;text-underline-offset:3px") : h("span", null, r.title),
+            r.note ? h("span", { style: "margin-top:-6px;color:" + FAINT + ";font-size:13px" }, r.note) : null];
+        })) : null);
+    var img = strandImage(s, "height:340px;border-radius:22px");
+    return h("article", { id: "area-" + (i + 1) },
+      h("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:20px;border-bottom:1px solid " + RULE },
+        h("h2", { style: "margin:0;font-size:clamp(28px, 3vw, 40px);font-weight:400" }, s.title),
+        h("span", { class: "disp", style: "font-size:24px" }, pad2(i + 1))),
+      h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr));gap:40px 64px;margin-top:40px;align-items:center" },
+        i % 2 ? [text, img] : [img, text]));
+  }
+
+  function renderStrands(strands) {
+    var box = $('[data-wm-render="strands"]');
+    if (!box || !strands.length) return;
+    fill(box, strands.map(strandArticle));
+    var links = $('[data-wm-render="strand-links"]');
+    if (links) fill(links, strands.map(function (s, i) {
+      return h("a", { href: "#area-" + (i + 1), style: "display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(20,20,18,.25);font-size:13px" }, pad2(i + 1) + " " + s.title);
+    }));
+    // The page may have opened on #area-N before the strands were drawn.
+    if (/^#area-\d+$/.test(location.hash)) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+  }
+
+  function renderHomeStrands(strands) {
+    var box = $('[data-wm-render="home-strands"]');
+    if (!box || !strands.length) return;
+    fill(box, strands.map(function (s, i) {
+      var tile = strandImage(s, "border-radius:22px;height:240px;padding:16px;display:flex;flex-direction:column;justify-content:space-between");
+      var a = h("a", { href: "/research#area-" + (i + 1), class: tile.className, style: tile.getAttribute("style") },
+        h("span", { style: "align-self:flex-start;padding:6px 14px;border-radius:999px;background:#f5f2ec;color:#141412;font-size:13px;text-transform:none;letter-spacing:0" }, s.title),
+        h("span", { style: "align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#f5f2ec;color:#141412" }, arrow()));
+      return a;
+    }));
+  }
+
+  // "Four connected strands…" follows the number of live strands.
+  var NUMS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+  function strandCount(n) {
+    document.querySelectorAll("[data-wm-strand-count]").forEach(function (el) {
+      el.textContent = el.textContent.replace(/^\w+ connected strands?/, n === 1 ? "One strand" : (NUMS[n - 1] || n) + " connected strands");
+    });
+  }
+
+  function renderCommunities(list) {
+    var box = $('[data-wm-render="communities"]');
+    if (!box) return;
+    var band = box.closest("section");
+    if (!list.length) { if (band) band.hidden = true; return; }
+    if (band) band.hidden = false;
+    var line = "1px solid rgba(20,20,18,.25)";
+    fill(box, list.map(function (c, i) {
+      return h("div", { style: "padding:18px 0;border-top:" + line + ";" + (i === list.length - 1 ? "border-bottom:" + line + ";" : "") },
+        h("div", { style: "font-size:17px;font-weight:500" }, c.url ? link(c.url, c.name, "border-bottom:1px solid currentColor") : c.name),
+        c.full_name ? h("div", { style: "font-size:14px;color:#4d4438" }, c.full_name) : null,
+        c.role ? h("div", { style: "margin-top:4px;font-size:13px;color:#5e5040" }, c.role) : null);
+    }));
+  }
+
   function get(url) {
     return fetch(url, { headers: { accept: "application/json" } }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
@@ -336,8 +416,13 @@
   }
 
   if (!document.querySelector("[data-wm-render]")) return;
-  get("/api/public").then(function (d) {
+  var want = ["publications", "articles"];
+  if ($('[data-wm-render="strands"]') || $('[data-wm-render="home-strands"]')) want.push("strands");
+  if ($('[data-wm-render="communities"]')) want.push("communities");
+  get("/api/public?include=" + want.join(",")).then(function (d) {
     var pubs = d.publications || [], articles = d.articles || [];
+    if (d.strands && d.strands.length) { renderStrands(d.strands); renderHomeStrands(d.strands); strandCount(d.strands.length); }
+    if (d.communities) renderCommunities(d.communities);
     renderPublicationsPage(pubs);
     renderWorkshopsPage(pubs);
     renderHomeWork(pubs);

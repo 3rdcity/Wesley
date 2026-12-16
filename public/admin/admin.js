@@ -44,6 +44,9 @@
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+    mic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
     eyeoff: '<path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a17 17 0 0 1-3.2 3.8M6.6 6.6C3.8 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1.1"/>',
   };
   function icon(name, size) {
@@ -114,7 +117,7 @@
 
   // ---------- state & routing ----------
 
-  var state = { admin: false, counts: null };
+  var state = { admin: false, counts: null, draft: null };
   var dirty = false;
   var app = document.getElementById("app");
   var lastHash = location.hash;
@@ -146,6 +149,8 @@
   var SECTIONS = [
     { id: "", label: "Dashboard", icon: "home" },
     { id: "publications", label: "Publications & talks", icon: "pubs", count: "work" },
+    { id: "workshops", label: "Workshops", icon: "mic", count: "workshops" },
+    { id: "research", label: "Research", icon: "layers", count: "strands" },
     { id: "articles", label: "News articles", icon: "news", count: "articles" },
     { id: "seo", label: "SEO", icon: "globe" },
   ];
@@ -191,6 +196,12 @@
     var section = parts[0], id = parts[1];
     onDirty = null;
     if (section === "publications") return id ? editPublication(id, parts[2]) : listPublications(parts[2] || "all");
+    if (section === "workshops") return id ? editPublication(id, "workshop", true) : listPublications("workshop", true);
+    if (section === "research") {
+      if (id === "strand") return editStrand(parts[2]);
+      if (id === "community") return editCommunity(parts[2]);
+      return listResearch();
+    }
     if (section === "articles") return id ? editArticle(id) : listArticles();
     if (section === "seo") return seoPage();
     return dashboard();
@@ -198,7 +209,8 @@
 
   function refreshCounts() {
     return api("GET", "/api/admin/summary").then(function (s) {
-      state.counts = { work: s.publications.total + s.talks.total + s.teaching.total, articles: s.articles.total };
+      state.counts = { work: s.publications.total + s.talks.total + s.teaching.total, workshops: s.workshops.total,
+        strands: s.strands.total, articles: s.articles.total };
       return s;
     });
   }
@@ -452,12 +464,18 @@
         stat(s.publications.total, "Publications", pub(s.publications), "#/publications//publication"),
         stat(s.talks.total, "Talks & events", pub(s.talks), "#/publications//talk"),
         stat(s.teaching.total, "Teaching", pub(s.teaching), "#/publications//teaching"),
+        stat(s.workshops.total, "Workshops", pub(s.workshops), "#/workshops"),
+        stat(s.strands.total, "Research strands", pub(s.strands), "#/research"),
         stat(s.articles.total, "News articles", pub(s.articles), "#/articles")));
       var recent = h("div", { class: "recent" });
       if (!s.recent.length) recent.appendChild(h("p", { class: "hint" }, "Nothing yet."));
       s.recent.forEach(function (r) {
-        var href = r.collection === "articles" ? "#/articles/" + r.id : "#/publications/" + r.id;
-        var label = r.collection === "articles" ? "News" : (KINDS.filter(function (k) { return k.id === r.kind; })[0] || KINDS[0]).label;
+        var href = r.collection === "articles" ? "#/articles/" + r.id
+          : r.collection === "strands" ? "#/research/strand/" + r.id
+          : r.collection === "communities" ? "#/research/community/" + r.id
+          : (r.kind === "workshop" ? "#/workshops/" : "#/publications/") + r.id;
+        var label = r.collection === "articles" ? "News" : r.collection === "strands" ? "Research"
+          : r.collection === "communities" ? "Community" : (KINDS.filter(function (k) { return k.id === r.kind; })[0] || KINDS[0]).label;
         recent.appendChild(h("a", { href: href },
           h("span", { class: "pill accent" }, label), h("span", { class: "t" }, r.title),
           h("span", { class: "pill " + r.status }, r.status === "published" ? "Live" : "Draft"),
@@ -468,6 +486,8 @@
         h("a", { class: "btn secondary", href: "#/publications/new/publication" }, "Publication"),
         h("a", { class: "btn secondary", href: "#/publications/new/talk" }, "Talk or event"),
         h("a", { class: "btn secondary", href: "#/publications/new/teaching" }, "Teaching"),
+        h("a", { class: "btn secondary", href: "#/workshops/new" }, "Workshop"),
+        h("a", { class: "btn secondary", href: "#/research/strand/new" }, "Research strand"),
         h("a", { class: "btn secondary", href: "#/articles/new" }, "News article"))));
     }).catch(function (e) { loadError(main, e); });
   }
@@ -499,24 +519,31 @@
     return items.slice().sort(function (a, b) { return (b.year || 0) - (a.year || 0) || (a.order || 0) - (b.order || 0); });
   }
 
-  function listPublications(filter) {
-    var main = shell("publications");
+  // Publications, talks and teaching share one list. Workshops get their own
+  // menu entry (wsMode) but live in the same collection.
+  function listPublications(filter, wsMode) {
+    var main = shell(wsMode ? "workshops" : "publications");
+    var base = wsMode ? "#/workshops" : "#/publications";
+    var kinds = KINDS.filter(function (k) { return wsMode ? k.id === "workshop" : k.id !== "workshop"; });
+    if (!wsMode && filter === "workshop") { location.replace("#/workshops"); return; }
     var newKind = filter === "all" ? "publication" : filter;
-    main.appendChild(pageHead("Publications & talks", "Work", [
-      h("a", { class: "btn", href: "#/publications/new/" + newKind }, "Add " + (KINDS.filter(function (k) { return k.id === newKind; })[0] || KINDS[0]).label.toLowerCase()),
+    function newHref() { return wsMode ? "#/workshops/new" : "#/publications/new/" + newKind; }
+    main.appendChild(pageHead(wsMode ? "Workshops" : "Publications & talks", wsMode ? "Events" : "Work", [
+      h("a", { class: "btn", href: newHref() }, "Add " + (KINDS.filter(function (k) { return k.id === newKind; })[0] || KINDS[0]).label.toLowerCase()),
     ]));
     var items = [], q = "";
     var tabs = h("div", { class: "tabs", role: "group", "aria-label": "Show" });
     var list = h("div", { class: "list" }, h("p", { class: "empty" }, "Loading…"));
-    main.appendChild(h("div", { class: "toolbar" }, tabs, searchBox(function (v) { q = v; paint(); })));
+    main.appendChild(h("div", { class: "toolbar" }, wsMode ? h("span") : tabs, searchBox(function (v) { q = v; paint(); })));
     main.appendChild(list);
-    main.appendChild(h("p", { class: "hint", style: "margin-top:14px" },
-      "The site lists everything newest year first. Use the arrows to change the order of items from the same year. The house icon puts an item in “Latest work” on the homepage (it shows three at a time)."));
+    main.appendChild(h("p", { class: "hint", style: "margin-top:14px" }, wsMode
+      ? "These appear on the Workshops page, newest year first. Use the arrows to change the order within a year. The same entries feed the site's search data, so a short description helps."
+      : "The site lists everything newest year first. Use the arrows to change the order of items from the same year. Workshops have their own page in the menu."));
 
     function paintTabs() {
       clear(tabs);
-      [{ id: "all", plural: "All" }].concat(KINDS).forEach(function (k) {
-        var n = items.filter(function (x) { return k.id === "all" || x.kind === k.id; }).length;
+      [{ id: "all", plural: "All" }].concat(kinds).forEach(function (k) {
+        var n = items.filter(function (x) { return x.kind !== "workshop" && (k.id === "all" || x.kind === k.id); }).length;
         tabs.appendChild(h("button", { type: "button", class: "tab", "aria-pressed": String(filter === k.id), onclick: function () {
           filter = k.id; history.replaceState(null, "", "#/publications//" + k.id); lastHash = location.hash; paintTabs(); paint();
         } }, k.plural, h("span", { class: "c" }, n)));
@@ -534,12 +561,13 @@
     function paint() {
       var sorted = sortWork(items).filter(function (x) {
         if (filter !== "all" && x.kind !== filter) return false;
+        if (filter === "all" && x.kind === "workshop") return false;
         return !q || [x.title, x.venue, x.authors, x.type, String(x.year)].join(" ").toLowerCase().indexOf(q) !== -1;
       });
       clear(list);
       if (!sorted.length) {
         list.appendChild(h("div", { class: "empty" }, h("p", null, q ? "Nothing matches that search." : "Nothing here yet."),
-          q ? null : h("a", { class: "btn", href: "#/publications/new/" + newKind }, "Add the first one")));
+          q ? null : h("a", { class: "btn", href: newHref() }, "Add the first one")));
         return;
       }
       sorted.forEach(function (x, i) {
@@ -549,7 +577,7 @@
         list.appendChild(h("div", { class: "row" },
           thumb(x, x.year),
           h("div", { style: "min-width:0" },
-            h("a", { class: "title", href: "#/publications/" + x.id }, x.title),
+            h("a", { class: "title", href: base + "/" + x.id }, x.title),
             h("div", { class: "meta" }, meta)),
           h("div", { class: "acts" },
             h("span", { class: "pill " + x.status, style: "margin-right:6px" }, x.status === "published" ? "Live" : "Draft"),
@@ -557,7 +585,7 @@
               onclick: function () { togglePublish("publications", x, function (it) { Object.assign(x, it); paint(); }); } }, icon(x.status === "published" ? "eyeoff" : "eye")),
             h("button", { class: "icon-btn", type: "button", title: "Move up", disabled: !sameUp, onclick: function () { move(sorted, i, -1); } }, icon("up")),
             h("button", { class: "icon-btn", type: "button", title: "Move down", disabled: !sameDown, onclick: function () { move(sorted, i, 1); } }, icon("down")),
-            h("a", { class: "icon-btn", href: "#/publications/" + x.id, title: "Edit" }, icon("edit")))));
+            h("a", { class: "icon-btn", href: base + "/" + x.id, title: "Edit" }, icon("edit")))));
       });
     }
 
@@ -565,10 +593,12 @@
     paintTabs();
   }
 
-  function editPublication(id, kindHint) {
+  function editPublication(id, kindHint, wsMode) {
     var isNew = id === "new";
-    var main = shell("publications");
-    var load = isNew ? Promise.resolve({ item: {
+    var main = shell(wsMode ? "workshops" : "publications");
+    var draft = isNew && state.draft;
+    state.draft = null;
+    var load = draft ? Promise.resolve({ item: draft }) : isNew ? Promise.resolve({ item: {
       kind: KINDS.some(function (k) { return k.id === kindHint; }) ? kindHint : "publication",
       title: "", authors: "Wesley Maraire", venue: "", details: "", year: new Date().getFullYear(), when: "", city: "",
       summary: "", url: "", pdf_url: "", doi: "", image: "", image_alt: "", home: false, status: "draft", type: "",
@@ -579,8 +609,9 @@
       if (!m.type) m.type = WORK_TYPES[m.kind][0];
       var kindLabel = function () { return (KINDS.filter(function (k) { return k.id === m.kind; })[0] || KINDS[0]).label; };
 
+      function base() { return m.kind === "workshop" ? "#/workshops" : "#/publications"; }
       var head = pageHead(isNew ? "New " + kindLabel().toLowerCase() : "Edit " + kindLabel().toLowerCase(),
-        h("a", { class: "crumb", href: "#/publications" }, "← Publications & talks"));
+        h("a", { class: "crumb", href: wsMode ? "#/workshops" : "#/publications" }, wsMode ? "← Workshops" : "← Publications & talks"));
       var form = h("div", { class: "stack" });
       var cite = h("div", { class: "cite" });
       main.appendChild(head);
@@ -590,11 +621,21 @@
         return (isNew ? api("POST", "/api/admin/publications", payload) : api("PUT", "/api/admin/publications/" + m.id, payload)).then(function (res) {
           dirty = false;
           toast(res.item.status === "published" ? "Saved. It's live on the site." : "Saved as a draft.");
-          go("#/publications/" + res.item.id);
+          go(base() + "/" + res.item.id);
         });
       }
       function remove() {
-        return api("DELETE", "/api/admin/publications/" + m.id).then(function () { toast("Deleted"); go("#/publications"); });
+        return api("DELETE", "/api/admin/publications/" + m.id).then(function () { toast("Deleted"); go(base()); });
+      }
+      // Copy into a new unsaved draft, e.g. the next paper at the same workshop.
+      function duplicate() {
+        if (dirty && !confirm("Duplicate without saving your changes first? The copy will include them, the original won't.")) return;
+        var copy = Object.assign({}, m, { status: "draft", title: m.title ? m.title + " (copy)" : "" });
+        ["id", "created_at", "updated_at", "order", "rev"].forEach(function (k) { delete copy[k]; });
+        state.draft = copy;
+        dirty = false;
+        location.hash = m.kind === "workshop" ? "#/workshops/new" : "#/publications/new/" + m.kind;
+        toast("Copy made. Change what's different, then save.");
       }
 
       function paintCite() {
@@ -677,7 +718,218 @@
 
       main.appendChild(h("div", { class: "editor" }, form, saveBar(m, {
         isNew: isNew, save: save, remove: remove,
-        links: h("a", { href: "/publications", target: "_blank", rel: "noopener" }, "Open the Publications page ↗"),
+        links: [
+          isNew ? null : h("button", { class: "btn small secondary", type: "button", onclick: duplicate }, icon("copy", 16), "Duplicate"),
+          h("a", { href: m.kind === "workshop" ? "/workshops" : "/publications", target: "_blank", rel: "noopener" }, m.kind === "workshop" ? "Open the Workshops page ↗" : "Open the Publications page ↗"),
+        ],
+      })));
+    }).catch(function (e) { loadError(main, e); });
+  }
+
+  // ---------- research strands & communities ----------
+
+  // One ordered list with publish, move and edit buttons. Used for both research collections.
+  function orderedList(collection, items, opts) {
+    var list = h("div", { class: "list" });
+    function paint() {
+      clear(list);
+      if (!items.length) {
+        list.appendChild(h("div", { class: "empty" }, h("p", null, "Nothing here yet."), h("a", { class: "btn", href: opts.newHref }, opts.addLabel)));
+        return;
+      }
+      items.forEach(function (x, i) {
+        list.appendChild(h("div", { class: "row" },
+          opts.thumb(x, i),
+          h("div", { style: "min-width:0" },
+            h("a", { class: "title", href: opts.href(x) }, opts.title(x)),
+            h("div", { class: "meta" }, opts.meta(x))),
+          h("div", { class: "acts" },
+            h("span", { class: "pill " + x.status, style: "margin-right:6px" }, x.status === "published" ? "Live" : "Draft"),
+            h("button", { class: "icon-btn", type: "button", title: x.status === "published" ? "Unpublish" : "Publish",
+              onclick: function () { togglePublish(collection, x, function (it) { Object.assign(x, it); paint(); }); } }, icon(x.status === "published" ? "eyeoff" : "eye")),
+            h("button", { class: "icon-btn", type: "button", title: "Move up", disabled: i === 0, onclick: function () { move(i, -1); } }, icon("up")),
+            h("button", { class: "icon-btn", type: "button", title: "Move down", disabled: i === items.length - 1, onclick: function () { move(i, 1); } }, icon("down")),
+            h("a", { class: "icon-btn", href: opts.href(x), title: "Edit" }, icon("edit")))));
+      });
+    }
+    function move(i, dir) {
+      var ids = items.map(function (x) { return x.id; });
+      var t = ids[i]; ids[i] = ids[i + dir]; ids[i + dir] = t;
+      api("POST", "/api/admin/" + collection + "/reorder", { ids: ids }).then(function (r) {
+        items.length = 0; Array.prototype.push.apply(items, r.items); paint();
+      }).catch(fail);
+    }
+    paint();
+    return list;
+  }
+
+  function listResearch() {
+    var main = shell("research");
+    main.appendChild(pageHead("Research", "Research page", [
+      h("a", { class: "btn", href: "#/research/strand/new" }, "Add a strand"),
+      h("a", { class: "btn dark", href: "#/research/community/new" }, "Add a community"),
+    ]));
+    var strandsBox = h("div", null, h("p", { class: "hint" }, "Loading…"));
+    var commBox = h("div", null, h("p", { class: "hint" }, "Loading…"));
+    main.appendChild(h("div", { class: "panel" }, h("h2", null, "Research strands"),
+      h("p", { class: "hint", style: "margin:0 0 14px" }, "Each strand is a numbered section on the Research page and a tile on the homepage. The order here is the order on the site, and the numbers (01, 02…) follow it."),
+      strandsBox));
+    main.appendChild(h("div", { class: "panel" }, h("h2", null, "Research communities"),
+      h("p", { class: "hint", style: "margin:0 0 14px" }, "Centres and networks listed in the band at the bottom of the Research page. If none are live, the band is hidden."),
+      commBox));
+    api("GET", "/api/admin/strands").then(function (r) {
+      var items = r.items.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      clear(strandsBox).appendChild(orderedList("strands", items, {
+        newHref: "#/research/strand/new", addLabel: "Add the first strand",
+        href: function (x) { return "#/research/strand/" + x.id; },
+        title: function (x) { return x.title; },
+        meta: function (x) { return (x.tags || []).join(" · ") || "No tags"; },
+        thumb: function (x) { return thumb(x, ""); },
+      }));
+    }).catch(function (e) { loadError(strandsBox, e); });
+    api("GET", "/api/admin/communities").then(function (r) {
+      var items = r.items.slice().sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
+      clear(commBox).appendChild(orderedList("communities", items, {
+        newHref: "#/research/community/new", addLabel: "Add the first community",
+        href: function (x) { return "#/research/community/" + x.id; },
+        title: function (x) { return x.name; },
+        meta: function (x) { return [x.role, x.full_name].filter(Boolean).join(" · "); },
+        thumb: function (x) { return h("div", { class: "thumb year disp" }, (x.name || "?").slice(0, 2).toUpperCase()); },
+      }));
+    }).catch(function (e) { loadError(commBox, e); });
+  }
+
+  // Tags typed one per line or separated by commas.
+  function tagsField(model, key, label, hint) {
+    var id = fid();
+    var input = h("input", { class: "input", id: id, value: (model[key] || []).join(", "), maxlength: 500, autocomplete: "off",
+      oninput: function () { model[key] = input.value.split(/[,\n]/).map(function (t) { return t.trim(); }).filter(Boolean); markDirty(); } });
+    return field(label, input, hint, id);
+  }
+
+  function editStrand(id) {
+    var isNew = !id || id === "new";
+    var main = shell("research");
+    var load = isNew ? Promise.resolve({ item: { title: "", summary: "", tags: [], image: "", image_alt: "", related_label: "Related publications",
+      related: [], link_url: "", link_label: "", status: "draft" } }) : api("GET", "/api/admin/strands/" + id);
+    load.then(function (r) {
+      var m = r.item;
+      m.related = (m.related || []).map(function (x) { return Object.assign({}, x); });
+      main.appendChild(pageHead(isNew ? "New research strand" : "Edit research strand", h("a", { class: "crumb", href: "#/research" }, "← Research")));
+
+      function save() {
+        var payload = Object.assign({}, m, { related: m.related.filter(function (x) { return (x.title || "").trim(); }) });
+        return (isNew ? api("POST", "/api/admin/strands", payload) : api("PUT", "/api/admin/strands/" + m.id, payload)).then(function (res) {
+          dirty = false;
+          toast(res.item.status === "published" ? "Saved. It's live on the site." : "Saved as a draft.");
+          go("#/research/strand/" + res.item.id);
+        });
+      }
+      function remove() {
+        return api("DELETE", "/api/admin/strands/" + m.id).then(function () { toast("Deleted"); go("#/research"); });
+      }
+
+      var relBox = h("div", { class: "stack" });
+      function paintRelated() {
+        clear(relBox);
+        if (!m.related.length) relBox.appendChild(h("p", { class: "hint", style: "margin:0" }, "No related items. The list is left off the page."));
+        m.related.forEach(function (r, i) {
+          relBox.appendChild(h("div", { class: "card", style: "padding:16px;background:#fcfbf8" }, h("div", { class: "stack" },
+            text(r, "title", "Title", { max: 300 }),
+            h("div", { class: "grid2" },
+              text(r, "note", "Small print under it", { max: 160, placeholder: "Journal of African Law, 2024" }),
+              text(r, "url", "Link", { max: 500, placeholder: "https://" })),
+            h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+              h("button", { class: "btn small secondary", type: "button", disabled: i === 0, onclick: function () { swap(i, -1); } }, icon("up", 16), "Up"),
+              h("button", { class: "btn small secondary", type: "button", disabled: i === m.related.length - 1, onclick: function () { swap(i, 1); } }, icon("down", 16), "Down"),
+              h("button", { class: "btn small danger", type: "button", onclick: function () { m.related.splice(i, 1); markDirty(); paintRelated(); } }, icon("trash", 16), "Remove")))));
+        });
+        if (m.related.length < 10) relBox.appendChild(h("div", { style: "display:flex;gap:8px;flex-wrap:wrap" },
+          h("button", { class: "btn small", type: "button", onclick: function () { m.related.push({ title: "", note: "", url: "" }); markDirty(); paintRelated(); } }, "Add an item"),
+          h("button", { class: "btn small secondary", type: "button", onclick: pickWork }, "Add from Publications")));
+      }
+      function swap(i, dir) { var t = m.related[i]; m.related[i] = m.related[i + dir]; m.related[i + dir] = t; markDirty(); paintRelated(); }
+
+      // Pick an existing publication or talk and copy its title, venue/year and link.
+      function pickWork() {
+        api("GET", "/api/admin/publications").then(function (res) {
+          var items = sortWork(res.items);
+          var q = "";
+          var listEl = h("div", { class: "list" });
+          function close() { back.remove(); document.removeEventListener("keydown", onKey); }
+          function onKey(e) { if (e.key === "Escape") close(); }
+          function paint() {
+            clear(listEl);
+            var shown = items.filter(function (x) { return !q || [x.title, x.venue, x.year].join(" ").toLowerCase().indexOf(q) !== -1; }).slice(0, 60);
+            if (!shown.length) listEl.appendChild(h("p", { class: "empty" }, "Nothing matches that search."));
+            shown.forEach(function (x) {
+              listEl.appendChild(h("div", { class: "row" },
+                thumb(x, x.year),
+                h("div", { style: "min-width:0" }, h("span", { class: "title" }, x.title), h("div", { class: "meta" }, [x.type, x.venue].filter(Boolean).join(" · "))),
+                h("div", { class: "acts" }, h("button", { class: "btn small", type: "button", onclick: function () {
+                  m.related.push({ title: x.title, note: [x.venue, x.when || x.year].filter(Boolean).join(", "), url: x.url || (x.doi ? "https://doi.org/" + x.doi : "") });
+                  markDirty(); close(); paintRelated();
+                } }, "Add"))));
+            });
+          }
+          var back = h("div", { class: "modal-back", onclick: function (e) { if (e.target === back) close(); } },
+            h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Add from Publications" },
+              h("div", { class: "modal-head" }, h("h2", null, "Add from Publications"),
+                h("button", { class: "icon-btn", type: "button", "aria-label": "Close", onclick: close }, icon("x"))),
+              searchBox(function (v) { q = v; paint(); }), h("div", { style: "height:12px" }), listEl));
+          document.body.appendChild(back);
+          document.addEventListener("keydown", onKey);
+          paint();
+          var si = back.querySelector("input"); if (si) si.focus();
+        }).catch(fail);
+      }
+
+      var form = h("div", { class: "stack" },
+        h("div", { class: "card" }, h("div", { class: "stack" },
+          text(m, "title", "Title", { big: true, required: true, max: 160, hint: "Also used on the homepage tile and the buttons at the top of the Research page." }),
+          area(m, "summary", "What this strand is about", { rows: 5, count: 600, max: 1500, hint: "A few plain sentences." }),
+          tagsField(m, "tags", "Tags", "Separate with commas. Up to 8."))),
+        h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, "Shown next to the text on the Research page and as the homepage tile. Landscape photos work best."),
+          imageField(m, "image", "image_alt", "Photo")),
+        h("div", { class: "card" }, h("h2", null, "Related work"), h("p", { class: "sub" }, "Links listed under the text. Optional."),
+          h("div", { class: "stack" }, text(m, "related_label", "Heading", { max: 60, placeholder: "Related publications" }), relBox)),
+        h("div", { class: "card" }, h("h2", null, "Button"), h("p", { class: "sub" }, "Optional link under the tags, for example to a project page."),
+          h("div", { class: "grid2" },
+            text(m, "link_label", "Button text", { max: 60, placeholder: "Go to PluriCarb" }),
+            text(m, "link_url", "Link", { max: 500, placeholder: "/pluricarb or https://" }))));
+      paintRelated();
+      main.appendChild(h("div", { class: "editor" }, form, saveBar(m, {
+        isNew: isNew, save: save, remove: remove,
+        links: h("a", { href: "/research", target: "_blank", rel: "noopener" }, "Open the Research page ↗"),
+      })));
+    }).catch(function (e) { loadError(main, e); });
+  }
+
+  function editCommunity(id) {
+    var isNew = !id || id === "new";
+    var main = shell("research");
+    var load = isNew ? Promise.resolve({ item: { name: "", full_name: "", role: "", url: "", status: "draft" } }) : api("GET", "/api/admin/communities/" + id);
+    load.then(function (r) {
+      var m = r.item;
+      main.appendChild(pageHead(isNew ? "New research community" : "Edit research community", h("a", { class: "crumb", href: "#/research" }, "← Research")));
+      function save() {
+        return (isNew ? api("POST", "/api/admin/communities", m) : api("PUT", "/api/admin/communities/" + m.id, m)).then(function (res) {
+          dirty = false;
+          toast(res.item.status === "published" ? "Saved. It's live on the site." : "Saved as a draft.");
+          go("#/research/community/" + res.item.id);
+        });
+      }
+      function remove() {
+        return api("DELETE", "/api/admin/communities/" + m.id).then(function () { toast("Deleted"); go("#/research"); });
+      }
+      var form = h("div", { class: "card" }, h("div", { class: "stack" },
+        text(m, "name", "Short name", { big: true, required: true, max: 80, placeholder: "CLIMA" }),
+        text(m, "full_name", "Full name", { max: 200, placeholder: "Centre for Climate Change Law and Governance, University of Copenhagen" }),
+        text(m, "role", "My role", { max: 120, placeholder: "Fellow" }),
+        text(m, "url", "Link", { max: 500, placeholder: "https://" })));
+      main.appendChild(h("div", { class: "editor" }, form, saveBar(Object.defineProperty(m, "title", { get: function () { return m.name; }, enumerable: false, configurable: true }), {
+        isNew: isNew, save: save, remove: remove,
+        links: h("a", { href: "/research", target: "_blank", rel: "noopener" }, "Open the Research page ↗"),
       })));
     }).catch(function (e) { loadError(main, e); });
   }

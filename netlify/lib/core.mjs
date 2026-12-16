@@ -5,15 +5,19 @@ import { createHmac, createHash, timingSafeEqual, randomBytes } from "node:crypt
 
 import seedPublications from "../../public/content/publications.json" with { type: "json" };
 import seedArticles from "../../public/content/articles.json" with { type: "json" };
+import seedStrands from "../../public/content/strands.json" with { type: "json" };
+import seedCommunities from "../../public/content/communities.json" with { type: "json" };
 import { DEFAULT_SEO } from "./seo.js";
 
 export const SEEDS = {
   publications: seedPublications,
   articles: seedArticles,
+  strands: seedStrands,
+  communities: seedCommunities,
   seo: DEFAULT_SEO,
 };
 
-export const COLLECTIONS = ["publications", "articles"];
+export const COLLECTIONS = ["publications", "articles", "strands", "communities"];
 
 const SESSION_COOKIE = "wm_session";
 const SESSION_HOURS = 12;

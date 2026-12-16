@@ -1,0 +1,101 @@
+[
+  {
+    "id": "strand-1",
+    "title": "Access to Justice & Dispute Resolution",
+    "summary": "How people look for remedies when something goes wrong, and which forums they turn to: courts, administrative bodies, customary and community mechanisms. The focus is on what makes justice reachable in practice, not just on paper.",
+    "tags": [
+      "Dispute resolution",
+      "Courts",
+      "Remedies"
+    ],
+    "image": "/images/access-to-justice.jpg",
+    "image_alt": "Classical stone columns of a courthouse in sunlight",
+    "related_label": "Related publications",
+    "related": [
+      {
+        "title": "Systemic Barriers and Unfairness: Access to Justice in Zimbabwe and Beyond",
+        "note": "Revista Direito GV, 2024",
+        "url": "https://doi.org/10.1590/2317-6172202433"
+      },
+      {
+        "title": "The Pursuit of an Appropriate Dispute Resolution Philosophy for Africa",
+        "note": "Journal of African Law, 2024",
+        "url": "https://doi.org/10.1017/S0021855324000251"
+      }
+    ],
+    "link_url": "",
+    "link_label": "",
+    "status": "published",
+    "order": 0
+  },
+  {
+    "id": "strand-2",
+    "title": "Climate & Environmental Governance",
+    "summary": "How climate and environmental regulation distributes authority across governance levels, and whether the resulting arrangements are legitimate and effective. This strand is the home of the current PluriCarb project on cross-border carbon capture and storage.",
+    "tags": [
+      "EU climate law",
+      "Multilevel governance",
+      "CCS"
+    ],
+    "image": "/images/climate.jpg",
+    "image_alt": "Wind turbine standing over cracked, drought-dry earth",
+    "related_label": "Related publications",
+    "related": [],
+    "link_url": "/pluricarb",
+    "link_label": "Go to PluriCarb",
+    "status": "published",
+    "order": 1
+  },
+  {
+    "id": "strand-3",
+    "title": "Legal Pluralism & Decolonial Theory",
+    "summary": "The theoretical spine of the work. Legal pluralism treats law as coming from many sources at once. Decolonial theory asks whose institutions and knowledge are treated as the default, and who is left out.",
+    "tags": [
+      "Theory",
+      "Sociology of law"
+    ],
+    "image": "/images/legal.jpg",
+    "image_alt": "Gavel and brass scales of justice on a wooden desk",
+    "related_label": "Related publication",
+    "related": [
+      {
+        "title": "The Pursuit of an Appropriate Dispute Resolution Philosophy for Africa",
+        "note": "Journal of African Law, 2024",
+        "url": "https://doi.org/10.1017/S0021855324000251"
+      }
+    ],
+    "link_url": "",
+    "link_label": "",
+    "status": "published",
+    "order": 2
+  },
+  {
+    "id": "strand-4",
+    "title": "Law, Inequality and Institutional Design",
+    "summary": "Across projects, I study how legal and regulatory systems reproduce or mitigate inequality. This includes work on labour regulation, governance structures, and policy implementation across different institutional environments.",
+    "tags": [
+      "Inequality",
+      "Labour regulation",
+      "Institutional design"
+    ],
+    "image": "/images/natural-resources.jpg",
+    "image_alt": "Aerial view of a river winding through mangrove forest",
+    "related_label": "Related",
+    "related": [
+      {
+        "title": "Cape Town Clothing Workers’ Attitudes Towards Key Aspects of and Alternatives to Regulation by the Bargaining Council",
+        "note": "Centre for Social Science Research Working Paper, University of Cape Town, 2016",
+        "url": "https://nva.sikt.no/registration/0198cc934320-59e4306d-fc2c-4aa5-996f-075028b8c5e7"
+      },
+      {
+        "title": "Policy briefs on air quality, inequality and climate change",
+        "note": "With K.R. Chance, University of Bergen, 2025",
+        "url": "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published"
+      }
+    ],
+    "link_url": "",
+    "link_label": "",
+    "status": "published",
+    "order": 3
+  }
+]

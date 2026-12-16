@@ -1,0 +1,29 @@
+[
+  {
+    "id": "community-clima",
+    "name": "CLIMA",
+    "full_name": "Centre for Climate Change Law and Governance, University of Copenhagen",
+    "role": "Host of PluriCarb",
+    "url": "https://jura.ku.dk/clima/",
+    "status": "published",
+    "order": 0
+  },
+  {
+    "id": "community-lawtransform",
+    "name": "LawTransform",
+    "full_name": "Centre on Law and Social Transformation, Chr. Michelsen Institute and University of Bergen",
+    "role": "Fellow",
+    "url": "https://www.lawtransform.no/",
+    "status": "published",
+    "order": 1
+  },
+  {
+    "id": "community-sanord",
+    "name": "SANORD",
+    "full_name": "Southern African-Nordic Centre",
+    "role": "Co-chair of a Special Interest Group",
+    "url": "https://conferences.au.dk/sanord2025/panels/side-events",
+    "status": "published",
+    "order": 2
+  }
+]

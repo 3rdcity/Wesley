@@ -1,6 +1,6 @@
 // Admin API. Every route needs a signed-in session.
 //   GET    /api/admin/summary
-//   GET    /api/admin/:collection              publications | articles
+//   GET    /api/admin/:collection              publications | articles | strands | communities
 //   POST   /api/admin/:collection              create
 //   POST   /api/admin/:collection/reorder      { ids: [...] }
 //   PUT    /api/admin/:collection/:id          update
@@ -32,6 +32,7 @@ async function handleCollection(req, name, id) {
   const schema = SCHEMAS[name];
   const items = await readDoc(name);
   const withSlug = name === "articles";
+  const atEnd = name === "strands" || name === "communities";
 
   if (req.method === "GET" && !id) return json({ items });
 
@@ -52,13 +53,16 @@ async function handleCollection(req, name, id) {
     const item = {
       id: newId(schema.prefix),
       ...clean,
-      order: items.reduce((m, x) => Math.min(m, x.order ?? 0), 1) - 1, // new items go to the top
+      // New work goes to the top. New research strands and communities go to the end.
+      order: atEnd
+        ? items.reduce((m, x) => Math.max(m, x.order ?? 0), -1) + 1
+        : items.reduce((m, x) => Math.min(m, x.order ?? 0), 1) - 1,
       created_at: now,
       updated_at: now,
     };
     if (withSlug) item.slug = uniqueSlug(items, clean.slug);
     applyFeatured(name, items, item);
-    items.unshift(item);
+    if (atEnd) items.push(item); else items.unshift(item);
     await writeDoc(name, items);
     await purgePublicCache();
     return json({ item }, 201);
@@ -137,10 +141,16 @@ export default handle(async (req, context) => {
   const { collection, id } = context.params || {};
 
   if (collection === "summary" && req.method === "GET") {
-    const [publications, articles] = await Promise.all([readDoc("publications"), readDoc("articles")]);
+    const [publications, articles, strands, communities] = await Promise.all(
+      ["publications", "articles", "strands", "communities"].map((n) => readDoc(n)));
     const count = (xs) => ({ total: xs.length, published: xs.filter((x) => x.status === "published").length });
     const byKind = (k) => count(publications.filter((x) => x.kind === k));
-    const recent = [...publications.map((x) => ({ ...x, collection: "publications" })), ...articles.map((x) => ({ ...x, collection: "articles" }))]
+    const recent = [
+      ...publications.map((x) => ({ ...x, collection: "publications" })),
+      ...articles.map((x) => ({ ...x, collection: "articles" })),
+      ...strands.map((x) => ({ ...x, collection: "strands" })),
+      ...communities.map((x) => ({ ...x, title: x.name, collection: "communities" })),
+    ]
       .sort((a, b) => ((a.updated_at || a.created_at || "") < (b.updated_at || b.created_at || "") ? 1 : -1))
       .slice(0, 6)
       .map(({ id, title, status, collection, kind, updated_at }) => ({ id, title, status, collection, kind, updated_at }));
@@ -148,7 +158,10 @@ export default handle(async (req, context) => {
       publications: byKind("publication"),
       talks: byKind("talk"),
       teaching: byKind("teaching"),
+      workshops: byKind("workshop"),
       articles: count(articles),
+      strands: count(strands),
+      communities: count(communities),
       recent,
     });
   }

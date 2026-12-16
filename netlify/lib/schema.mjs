@@ -161,6 +161,47 @@ export const SCHEMAS = {
       };
     },
   },
+  strands: {
+    prefix: "str",
+    clean(input) {
+      const title = required(str(input.title, 160, "Title"), "Title");
+      const rel = input.related ?? [];
+      if (!Array.isArray(rel)) throw new HttpError(400, "Related work must be a list.");
+      if (rel.length > 10) throw new HttpError(400, "Related work has too many items (max 10).");
+      const related = rel.map((r, i) => ({
+        title: str(r?.title, 300, `Related item ${i + 1} title`),
+        note: str(r?.note, 160, `Related item ${i + 1} note`),
+        url: safeHref(r?.url, `Related item ${i + 1} link`),
+      })).filter((r) => r.title);
+      const link_url = safeHref(input.link_url, "Button link");
+      return {
+        title,
+        summary: str(input.summary, 1500, "Summary"),
+        tags: list(input.tags, 8, 50, "Tags"),
+        image: image(input.image, "Image"),
+        image_alt: str(input.image_alt, 300, "Alt text"),
+        related_label: str(input.related_label, 60, "Related heading") || "Related publications",
+        related,
+        link_url,
+        link_label: link_url ? (str(input.link_label, 60, "Button text") || "Read more") : "",
+        status: oneOf(input.status, STATUSES, "Status", "draft"),
+        order: num(input.order),
+      };
+    },
+  },
+  communities: {
+    prefix: "com",
+    clean(input) {
+      return {
+        name: required(str(input.name, 80, "Name"), "Name"),
+        full_name: str(input.full_name, 200, "Full name"),
+        role: str(input.role, 120, "My role"),
+        url: safeHref(input.url, "Link"),
+        status: oneOf(input.status, STATUSES, "Status", "draft"),
+        order: num(input.order),
+      };
+    },
+  },
 };
 
 const TITLE_FORMATS = ["{site} — {title}", "{title} — {site}", "{title} | {site}"];

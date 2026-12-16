@@ -12,12 +12,13 @@ Answers to the questions in the additional content brief (11 Dec 2026).
 
 Go to **wesleymaraire.com/admin** and sign in with the admin password. From there you can:
 
-- add, edit, reorder, publish or unpublish publications, talks, teaching and workshops (the **Type** you choose decides which heading a publication appears under)
+- add, edit, reorder, publish or unpublish publications, talks, teaching and workshops (the **Type** you choose decides which heading a publication appears under), or duplicate one as a starting point
+- manage the Research page: add, edit, reorder or hide research strands (text, tags, photo, related publications, an optional button) and the research communities listed at the bottom. The homepage tiles follow the same list
 - fill a publication in from its DOI
 - upload images
 - edit the title and description search engines show for each page, and your profile links (ORCID, LinkedIn, Google Scholar)
 
-Changes go live straight away. No code is needed. Page text that isn't a list, like the About biography or the PluriCarb project details, lives in the HTML files and is changed in the code.
+Changes go live straight away. No code is needed. Page text that isn't a list, like the About biography, the Research page introduction or the PluriCarb project details, lives in the HTML files and is changed in the code.
 
 ## Metadata, accessibility and privacy
 

@@ -1,11 +1,11 @@
 // GET /api/public — published content for the public pages.
-//   ?include=publications,articles,seo   (default: publications,articles)
+//   ?include=publications,articles,strands,communities,seo   (default: publications,articles)
 //   Profile links (ORCID, Scholar, LinkedIn, CV) are always included.
 //   &article=<slug>                   adds that article with its body
 import { handle, json, error, readDoc } from "../lib/core.mjs";
 import { mergeSeo } from "../lib/seo.js";
 
-const SECTIONS = ["publications", "articles"];
+const SECTIONS = ["publications", "articles", "strands", "communities"];
 const EXTRA = ["seo"];
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
@@ -25,7 +25,7 @@ const stripInternal = ({ status, order, rev, created_at, updated_at, ...rest }) 
 export default handle(async (req) => {
   if (req.method !== "GET") return error(405, "Method not allowed.");
   const url = new URL(req.url);
-  const include = (url.searchParams.get("include") || SECTIONS.join(","))
+  const include = (url.searchParams.get("include") || "publications,articles")
     .split(",").map((s) => s.trim()).filter((s) => SECTIONS.includes(s) || EXTRA.includes(s));
   const slug = url.searchParams.get("article");
 
@@ -36,6 +36,7 @@ export default handle(async (req) => {
     if (section === "seo") { out.seo = seo; continue; }
     let items = (await readDoc(section)).filter((x) => x.status === "published");
     if (section === "publications") items.sort(byYear);
+    else if (section !== "articles") items.sort(byOrder);
     else {
       items.sort(byDate);
       items = items.map(({ body, ...a }) => ({ ...a, has_body: Boolean(body) }));

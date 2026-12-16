@@ -55,3 +55,29 @@ test("images must be site, uploaded or https", () => {
 test("slugify handles accents", () => {
   assert.equal(slugify("Café Law & Société"), "cafe-law-and-societe");
 });
+
+test("bundled research strands and communities pass their schemas", async () => {
+  const { default: strands } = await import("../public/content/strands.json", { with: { type: "json" } });
+  const { default: communities } = await import("../public/content/communities.json", { with: { type: "json" } });
+  assert.equal(strands.length, 4);
+  for (const s of strands) {
+    const c = SCHEMAS.strands.clean(s);
+    assert.equal(c.title, s.title);
+    assert.deepEqual(c.related, s.related);
+  }
+  for (const x of communities) assert.equal(SCHEMAS.communities.clean(x).name, x.name);
+});
+
+test("research strand rules", () => {
+  const c = SCHEMAS.strands.clean({ title: " New strand ", tags: "A\nB", related: [{ title: "Paper", url: "https://doi.org/10.1/x" }, { title: "" }], link_url: "/pluricarb" });
+  assert.equal(c.title, "New strand");
+  assert.deepEqual(c.tags, ["A", "B"]);
+  assert.equal(c.related.length, 1);
+  assert.equal(c.link_label, "Read more");
+  assert.equal(c.related_label, "Related publications");
+  assert.equal(c.status, "draft");
+  assert.throws(() => SCHEMAS.strands.clean({ title: "" }), /Title is required/);
+  assert.throws(() => SCHEMAS.strands.clean({ title: "x", related: [{ title: "y", url: "javascript:alert(1)" }] }), /link/);
+  assert.throws(() => SCHEMAS.strands.clean({ title: "x", related: "nope" }), /list/);
+  assert.throws(() => SCHEMAS.communities.clean({ name: "" }), /Name is required/);
+});

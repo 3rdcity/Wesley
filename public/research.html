@@ -77,9 +77,9 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 <h1 class="disp" style="margin: 28px 0 0; font-size: clamp(44px, 8vw, 116px); line-height: .92">Research</h1>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 80px; margin-top: 40px; align-items: end">
 <h2 style="margin: 0; font-size: clamp(24px, 2.4vw, 32px); font-weight: 400; line-height: 1.25">Who governs, whose rules count, and what happens where they overlap.</h2>
-<p style="margin: 0; color: #57524a; font-size: 16px">Four connected strands run through the work, from courtrooms and community forums to the treaty bodies that govern shared seas.</p>
+<p data-wm-strand-count style="margin: 0; color: #57524a; font-size: 16px">Four connected strands run through the work, from courtrooms and community forums to the treaty bodies that govern shared seas.</p>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 48px">
+<div data-wm-render="strand-links" style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 48px">
 <a href="#area-1" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid rgba(20,20,18,.25); font-size: 13px">01 Access to Justice &amp; Dispute Resolution</a>
 <a href="#area-2" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid rgba(20,20,18,.25); font-size: 13px">02 Climate &amp; Environmental Governance</a>
 <a href="#area-3" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid rgba(20,20,18,.25); font-size: 13px">03 Legal Pluralism &amp; Decolonial Theory</a>
@@ -87,7 +87,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 </div>
 </section>
 
-<section style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 120px; display: flex; flex-direction: column; gap: 112px">
+<section data-wm-render="strands" style="max-width: 1280px; margin: 0 auto; padding: 32px 32px 120px; display: flex; flex-direction: column; gap: 112px">
 
 <article id="area-1">
 <div style="display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 20px; border-bottom: 1px solid rgba(20,20,18,.14)"><h2 style="margin: 0; font-size: clamp(28px, 3vw, 40px); font-weight: 400">Access to Justice &amp; Dispute Resolution</h2><span class="disp" style="font-size: 24px">01</span></div>
@@ -145,7 +145,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 <p style="margin: 0 0 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .14em; color: #5e5040">Research networks</p>
 <h2 style="margin: 0; font-size: clamp(26px, 2.8vw, 36px); font-weight: 400; line-height: 1.2">Research communities</h2>
 </div>
-<div style="display: flex; flex-direction: column">
+<div data-wm-render="communities" style="display: flex; flex-direction: column">
 <div style="padding: 18px 0; border-top: 1px solid rgba(20,20,18,.25);"><div style="font-size: 17px; font-weight: 500"><a href="https://jura.ku.dk/clima/" target="_blank" rel="noopener" style="border-bottom: 1px solid currentColor">CLIMA</a></div><div style="font-size: 14px; color: #4d4438">Centre for Climate Change Law and Governance, University of Copenhagen</div><div style="margin-top: 4px; font-size: 13px; color: #5e5040">Host of PluriCarb</div></div>
 <div style="padding: 18px 0; border-top: 1px solid rgba(20,20,18,.25);"><div style="font-size: 17px; font-weight: 500"><a href="https://www.lawtransform.no/" target="_blank" rel="noopener" style="border-bottom: 1px solid currentColor">LawTransform</a></div><div style="font-size: 14px; color: #4d4438">Centre on Law and Social Transformation, Chr. Michelsen Institute and University of Bergen</div><div style="margin-top: 4px; font-size: 13px; color: #5e5040">Fellow</div></div>
 <div style="padding: 18px 0; border-top: 1px solid rgba(20,20,18,.25); border-bottom: 1px solid rgba(20,20,18,.25);"><div style="font-size: 17px; font-weight: 500"><a href="https://conferences.au.dk/sanord2025/panels/side-events" target="_blank" rel="noopener" style="border-bottom: 1px solid currentColor">SANORD</a></div><div style="font-size: 14px; color: #4d4438">Southern African-Nordic Centre</div><div style="margin-top: 4px; font-size: 13px; color: #5e5040">Co-chair of a Special Interest Group</div></div>
@@ -166,6 +166,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,t
 
 </div>
 
+<script src="/js/site.js"></script>
 <script src="/js/nav.js" defer></script>
 </body>
 </html>
