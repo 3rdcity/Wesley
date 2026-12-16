@@ -23,6 +23,7 @@ The talks, teaching, theses and the BusinessTech piece came from Wesley's NVA re
 | Dashboard | Counts of publications, talks, teaching, workshops, research strands and news (live vs draft), recently edited items, quick-add buttons. |
 | Publications & talks | Publications, talks and teaching in one list, with tabs and search. Add, edit, publish/unpublish, delete. **Fill from DOI** pulls title, authors, journal, volume and year from Crossref. Fields: type, title, authors, journal/host/institution, details, year, date or term, city, summary, link, open-access PDF, DOI, image + alt text. Arrows reorder items within the same year. **Duplicate** copies an item into a new draft. The Type decides which heading a publication sits under on the Publications page. |
 | Workshops | The workshop entries (same collection as publications, `kind: "workshop"`) with their own list. Fields: role (Paper, Panel chair…), title, workshop or conference, panel or session, city, date, description, programme link. Shown on `/workshops`. |
+| Page text | The words, photos and lists on Home, About and PluriCarb, plus the intros of Research, Publications, Workshops and Contact. Fields are grouped by section of the page. Lists (positions, education, key facts, outputs, buttons…) can be added to, reordered and removed. Each changed field shows **Changed** with a **Put back the original** link. Text fields accept `*italics*`, `[links](https://…)` and, where noted, `==highlighted words==`. |
 | Research | **Strands** (collection `strands`): title, summary, tags, photo + alt text, a list of related work (typed in, or picked from Publications), an optional button. Their order sets the numbering (01, 02…) and the `#area-N` anchors on `/research`, the anchor buttons, and the homepage tiles. **Communities** (collection `communities`): short name, full name, role, link, for the band at the bottom of `/research` (hidden when none are live). |
 | News articles | Headline, web address, summary, category (Announcement / Media / Event), date, source, Markdown story with preview, tags, lead image with alt text and caption, an optional external link for coverage on other sites, search title/description with a Google preview. The star marks the one featured story. |
 
@@ -53,6 +54,16 @@ The live site keeps its own copy of the content in Netlify Blobs, so editing `pu
 - **Corrected items**: raise the item's `"rev"` number and the live copy is replaced by the one in the file, once. Anything deleted in the admin stays deleted. Edits made in the admin after that are kept.
 
 SEO settings work the same way: a stored value that still equals an old default (listed in `OLD_DEFAULTS` in `netlify/lib/seo.js`) picks up the new default. Anything changed in Admin → SEO is left alone.
+
+## How page text works
+
+Editable text in the HTML files is wrapped in comment markers, for example `<!--wm:about.bio_heading-->…<!--/wm:about.bio_heading-->`. Links and photos use `data-wm-attr="href:about.video_url"`, and lists hold `<!--item-->…<!--/item-->` blocks where the first one is the template. The fields themselves are defined in `netlify/lib/pages.js`.
+
+The text in the HTML files is the default. When Wesley saves a page in the admin, only fields that differ from the default are stored (Blobs doc `pages`). The edge function (`netlify/edge-functions/seo.js`) writes them into the page before it leaves Netlify, so visitors and search engines see the edited text straight away, with no flicker. Fields never touched keep following the HTML, so a later code change to them still shows.
+
+After changing text inside a marker in the HTML, run `npm run pages`. It refreshes `netlify/lib/page-defaults.json` (what the admin shows as the original) and checks that every page reads back exactly. `npm test` fails if the two have drifted.
+
+To make something new editable: wrap it in a marker, add the field to `PAGES` in `netlify/lib/pages.js`, run `npm run pages`.
 
 ## How SEO works
 

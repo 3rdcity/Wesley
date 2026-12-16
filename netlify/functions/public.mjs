@@ -6,7 +6,7 @@ import { handle, json, error, readDoc } from "../lib/core.mjs";
 import { mergeSeo } from "../lib/seo.js";
 
 const SECTIONS = ["publications", "articles", "strands", "communities"];
-const EXTRA = ["seo"];
+const EXTRA = ["seo", "pages"];
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 // Newest first. Items without a date/year sink to the bottom, then manual order.
@@ -34,6 +34,7 @@ export default handle(async (req) => {
   out.profiles = seo.profiles;
   for (const section of include) {
     if (section === "seo") { out.seo = seo; continue; }
+    if (section === "pages") { out.pages = await readDoc("pages"); continue; }
     let items = (await readDoc(section)).filter((x) => x.status === "published");
     if (section === "publications") items.sort(byYear);
     else if (section !== "articles") items.sort(byOrder);

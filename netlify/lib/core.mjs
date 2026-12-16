@@ -15,6 +15,7 @@ export const SEEDS = {
   strands: seedStrands,
   communities: seedCommunities,
   seo: DEFAULT_SEO,
+  pages: {}, // only the page text changed in the admin; see lib/pages.js
 };
 
 export const COLLECTIONS = ["publications", "articles", "strands", "communities"];

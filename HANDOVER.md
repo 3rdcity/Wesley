@@ -18,7 +18,9 @@ Go to **wesleymaraire.com/admin** and sign in with the admin password. From ther
 - upload images
 - edit the title and description search engines show for each page, and your profile links (ORCID, LinkedIn, Google Scholar)
 
-Changes go live straight away. No code is needed. Page text that isn't a list, like the About biography, the Research page introduction or the PluriCarb project details, lives in the HTML files and is changed in the code.
+- change the words and photos on Home, About and PluriCarb, and the introductions on Research, Publications, Workshops and Contact (**Page text** in the menu). Lists like positions, education, key facts and outputs can be added to and reordered, and any field can be put back to its original text
+
+Changes go live straight away. No code is needed. Adding a whole new section to a page, or changing the layout, is still a code change.
 
 ## Metadata, accessibility and privacy
 

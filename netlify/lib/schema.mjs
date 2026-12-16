@@ -3,6 +3,7 @@
 // trust the shape.
 import { HttpError } from "./core.mjs";
 import { PAGE_KEYS, PROFILE_KEYS } from "./seo.js";
+import { pageDef, pageFields } from "./pages.js";
 
 export const STATUSES = ["published", "draft"];
 export const KINDS = ["publication", "talk", "teaching", "workshop"];
@@ -259,4 +260,33 @@ export function cleanSeo(input) {
     profiles,
     pages,
   };
+}
+
+// Page text from the admin. Returns only the fields that differ from the
+// defaults (the text in the HTML files), so later edits to the files still show.
+export function cleanPage(key, input, defaults) {
+  const page = pageDef(key);
+  if (!page) throw new HttpError(404, "Unknown page.");
+  if (!input || typeof input !== "object") throw new HttpError(400, "Page text must be an object.");
+  const one = (f, v, label) => {
+    if (f.type === "url") return safeHref(v, label);
+    if (f.type === "image") return image(v, label);
+    if (f.type === "list") {
+      if (v === undefined || v === null) return [];
+      if (!Array.isArray(v)) throw new HttpError(400, `${label} must be a list.`);
+      if (v.length > (f.max_items || 30)) throw new HttpError(400, `${label} has too many items (max ${f.max_items || 30}).`);
+      return v.map((item, i) => Object.fromEntries(f.fields.map((sf) => [sf.key, one(sf, (item || {})[sf.key], `${label} ${i + 1}: ${sf.label}`)])));
+    }
+    let t = str(v, f.max || (f.type === "paras" ? 6000 : f.type === "rich" ? 2000 : 300), label);
+    if (f.type === "text" && !f.long) t = t.replace(/\s*\n\s*/g, " ");
+    if (f.type === "paras") t = t.replace(/\n{3,}/g, "\n\n");
+    return t;
+  };
+  const out = {};
+  for (const f of pageFields(page)) {
+    if (!(f.key in input)) continue;
+    const v = one(f, input[f.key], f.label);
+    if (JSON.stringify(v) !== JSON.stringify(defaults?.[f.key])) out[f.key] = v;
+  }
+  return out;
 }

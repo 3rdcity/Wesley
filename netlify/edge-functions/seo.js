@@ -1,8 +1,9 @@
-// Writes each page's SEO tags (title, description, canonical, Open Graph,
+// Writes page text edited in the admin (lib/pages.js) and each page's SEO tags (title, description, canonical, Open Graph,
 // Twitter, robots, verification codes and schema.org data) into the HTML
 // before it leaves Netlify, so search engines and link previews see them
 // without running JavaScript. If anything fails, the page is served as is.
 import { buildMeta, injectMeta, pageKeyForPath } from "../lib/seo.js";
+import { applyPage } from "../lib/pages.js";
 
 export default async (req, context) => {
   const url = new URL(req.url);
@@ -17,7 +18,7 @@ export default async (req, context) => {
   let data;
   try {
     const api = new URL("/api/public", url.origin);
-    api.searchParams.set("include", pageKey === "publications" ? "seo,publications" : "seo");
+    api.searchParams.set("include", pageKey === "publications" ? "seo,pages,publications" : "seo,pages");
     if (slug) api.searchParams.set("article", slug);
     const r = await fetch(api, { headers: { accept: "application/json" } });
     if (!r.ok) return res;
@@ -27,7 +28,9 @@ export default async (req, context) => {
   }
 
   const meta = buildMeta({ kind, pageKey, item: data.article || null, publications: data.publications, seo: data.seo, requestUrl: req.url });
-  const html = injectMeta(await res.text(), meta);
+  let html = await res.text();
+  if (pageKey) html = applyPage(html, pageKey, data.pages?.[pageKey]); // page text edited in the admin
+  html = injectMeta(html, meta);
 
   const headers = new Headers(res.headers);
   headers.delete("content-length");

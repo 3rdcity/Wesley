@@ -44,6 +44,7 @@
     menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
     globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    file: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
     copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
     layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
     mic: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/>',
@@ -151,6 +152,7 @@
     { id: "publications", label: "Publications & talks", icon: "pubs", count: "work" },
     { id: "workshops", label: "Workshops", icon: "mic", count: "workshops" },
     { id: "research", label: "Research", icon: "layers", count: "strands" },
+    { id: "pages", label: "Page text", icon: "file" },
     { id: "articles", label: "News articles", icon: "news", count: "articles" },
     { id: "seo", label: "SEO", icon: "globe" },
   ];
@@ -204,6 +206,7 @@
     }
     if (section === "articles") return id ? editArticle(id) : listArticles();
     if (section === "seo") return seoPage();
+    if (section === "pages") return id ? editPage(id) : listPages();
     return dashboard();
   }
 
@@ -488,6 +491,7 @@
         h("a", { class: "btn secondary", href: "#/publications/new/teaching" }, "Teaching"),
         h("a", { class: "btn secondary", href: "#/workshops/new" }, "Workshop"),
         h("a", { class: "btn secondary", href: "#/research/strand/new" }, "Research strand"),
+        h("a", { class: "btn secondary", href: "#/pages" }, "Edit page text"),
         h("a", { class: "btn secondary", href: "#/articles/new" }, "News article"))));
     }).catch(function (e) { loadError(main, e); });
   }
@@ -931,6 +935,147 @@
         isNew: isNew, save: save, remove: remove,
         links: h("a", { href: "/research", target: "_blank", rel: "noopener" }, "Open the Research page ↗"),
       })));
+    }).catch(function (e) { loadError(main, e); });
+  }
+
+  // ---------- page text (Home, About, PluriCarb, intros) ----------
+
+  var pagesCache = null;
+  function loadPages() {
+    return api("GET", "/api/admin/pages").then(function (r) { pagesCache = r; return r; });
+  }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+  function listPages() {
+    var main = shell("pages");
+    main.appendChild(pageHead("Page text", "Pages"));
+    main.appendChild(h("p", { class: "hint", style: "margin:-8px 0 20px;max-width:640px" },
+      "The words, photos and lists on each page. Lists of work (publications, workshops, research strands) are edited in their own sections."));
+    var list = h("div", { class: "list" }, h("p", { class: "empty" }, "Loading…"));
+    main.appendChild(list);
+    loadPages().then(function (r) {
+      clear(list);
+      r.pages.forEach(function (p) {
+        var n = Object.keys(r.overrides[p.key] || {}).length;
+        list.appendChild(h("div", { class: "row" },
+          h("div", { class: "thumb year" }, icon("file", 22)),
+          h("div", { style: "min-width:0" },
+            h("a", { class: "title", href: "#/pages/" + p.key }, p.label),
+            h("div", { class: "meta" }, p.sections.map(function (sec) { return sec.title; }).join(" · "))),
+          h("div", { class: "acts" },
+            h("span", { class: "pill " + (n ? "published" : "draft"), style: "margin-right:6px" }, n ? n + (n === 1 ? " change" : " changes") : "Original text"),
+            h("a", { class: "icon-btn", href: p.path, target: "_blank", rel: "noopener", title: "Open the page" }, icon("ext")),
+            h("a", { class: "icon-btn", href: "#/pages/" + p.key, title: "Edit" }, icon("edit")))));
+      });
+    }).catch(function (e) { loadError(list, e); });
+  }
+
+  function editPage(key) {
+    var main = shell("pages");
+    loadPages().then(function (r) {
+      var page = r.pages.filter(function (p) { return p.key === key; })[0];
+      if (!page) throw new Error("That page doesn't exist.");
+      var defaults = r.defaults[key] || {};
+      var m = Object.assign(clone(defaults), clone(r.overrides[key] || {}));
+      main.appendChild(pageHead(page.label, h("a", { class: "crumb", href: "#/pages" }, "← Page text")));
+      var form = h("div", { class: "stack" });
+      var badges = [];
+
+      function control(model, f) {
+        var hint = f.hint || null;
+        if (f.type === "image") return imageField(model, f.key, null, f.label, hint);
+        if (f.type === "list") return listControl(model, f);
+        if (f.type === "paras") return area(model, f.key, f.label, { rows: 10, max: f.max, hint: hint });
+        if (f.type === "rich" || f.long) return area(model, f.key, f.label, { rows: f.type === "rich" ? 4 : 3, max: f.max, hint: hint });
+        return text(model, f.key, f.label, { max: f.type === "url" ? 500 : f.max, placeholder: f.type === "url" ? "https:// or /page" : null, hint: hint });
+      }
+
+      function listControl(model, f) {
+        if (!Array.isArray(model[f.key])) model[f.key] = [];
+        var items = model[f.key];
+        var open = []; // items shown unfolded
+        var box = h("div", { class: "li-list" });
+        function paint() {
+          clear(box);
+          if (!items.length) box.appendChild(h("p", { class: "hint", style: "margin:0" }, "Nothing here. This part of the page will be empty."));
+          items.forEach(function (it, i) {
+            var short = f.fields.filter(function (sf) { return sf.type === "text" && !sf.long || sf.type === "url"; });
+            var wide = f.fields.filter(function (sf) { return short.indexOf(sf) === -1; });
+            var body = h("div", { class: "stack" },
+              short.length > 1 ? h("div", { class: "grid2" }, short.map(function (sf) { return control(it, sf); })) : short.map(function (sf) { return control(it, sf); }),
+              wide.map(function (sf) { return control(it, sf); }));
+            var summary = f.fields.slice(0, 2).map(function (sf) { return String(it[sf.key] || "").replace(/[*=\[\]]|\(.*?\)/g, ""); }).filter(Boolean).join(" · ") || "New item";
+            var isOpen = open.indexOf(it) !== -1;
+            var details = h("div", { class: "li-body", hidden: !isOpen }, body);
+            var toggle = h("button", { type: "button", class: "li-head", "aria-expanded": String(isOpen), onclick: function () {
+              var o = details.hidden; details.hidden = !o; toggle.setAttribute("aria-expanded", String(o));
+              if (o) { if (open.indexOf(it) === -1) open.push(it); } else open.splice(open.indexOf(it), 1);
+            } }, h("span", { class: "li-n" }, String(i + 1)), h("span", { class: "li-t" }, summary), icon("edit", 16));
+            box.appendChild(h("div", { class: "li" },
+              h("div", { class: "li-row" }, toggle,
+                h("div", { class: "li-acts" },
+                  h("button", { class: "icon-btn", type: "button", title: "Move up", "aria-label": "Move up", disabled: i === 0, onclick: function () { swap(i, -1); } }, icon("up", 16)),
+                  h("button", { class: "icon-btn", type: "button", title: "Move down", "aria-label": "Move down", disabled: i === items.length - 1, onclick: function () { swap(i, 1); } }, icon("down", 16)),
+                  h("button", { class: "icon-btn", type: "button", title: "Remove", "aria-label": "Remove", onclick: function () { items.splice(i, 1); markDirty(); paint(); } }, icon("trash", 16)))),
+              details));
+          });
+          if (items.length < (f.max_items || 30)) box.appendChild(h("div", null, h("button", { class: "btn small", type: "button", onclick: function () {
+            var blank = {}; f.fields.forEach(function (sf) { blank[sf.key] = ""; });
+            items.push(blank); open.push(blank); markDirty(); paint();
+            var cards = box.querySelectorAll(".li"); var last = cards[cards.length - 1];
+            if (last) { var inp = last.querySelector("input,textarea"); if (inp) inp.focus(); }
+          } }, f.add || "Add")));
+        }
+        function swap(i, d) { var t = items[i]; items[i] = items[i + d]; items[i + d] = t; markDirty(); paint(); }
+        paint();
+        return h("div", { class: "field" }, h("span", { class: "label" }, f.label), f.hint ? h("span", { class: "hint", style: "margin:-2px 0 6px" }, f.hint) : null, box);
+      }
+
+      function fieldBlock(f) {
+        var wrap = h("div", { class: "pf" });
+        function paint() {
+          clear(wrap);
+          var badge = h("div", { class: "pf-edited", hidden: same(m[f.key], defaults[f.key]) },
+            h("span", { class: "pill accent" }, "Changed"),
+            h("button", { type: "button", class: "linkish", onclick: function () {
+              if (!confirm("Put back the original text for “" + f.label + "”?")) return;
+              m[f.key] = clone(defaults[f.key]); markDirty(); paint();
+            } }, "Put back the original"));
+          badges.push(function () { badge.hidden = same(m[f.key], defaults[f.key]); });
+          append(wrap, [control(m, f), badge]);
+        }
+        paint();
+        return wrap;
+      }
+
+      page.sections.forEach(function (sec) {
+        form.appendChild(h("div", { class: "card" }, h("h2", null, sec.title),
+          h("div", { class: "stack" }, sec.fields.map(fieldBlock))));
+      });
+      onDirty = function () { badges.forEach(function (b) { b(); }); };
+
+      var status = h("span", { class: "status-text" }, "");
+      function paintStatus() {
+        var n = Object.keys(r.overrides[key] || {}).length;
+        status.textContent = n ? n + (n === 1 ? " field differs" : " fields differ") + " from the original" : "Showing the original text";
+      }
+      paintStatus();
+      var saveBtn = h("button", { class: "btn", type: "button", onclick: function () {
+        saveBtn.disabled = true;
+        api("PUT", "/api/admin/pages/" + key, m).then(function (res) {
+          r.overrides[key] = res.overrides; dirty = false; paintStatus();
+          toast("Saved. It's live on the site.");
+        }).catch(fail).finally(function () { saveBtn.disabled = false; });
+      } }, "Save changes");
+      var resetAll = h("button", { class: "btn danger small", type: "button", onclick: function () {
+        if (!confirm("Put back the original text for every field on " + page.label + "? Your changes on this page will be lost.")) return;
+        api("PUT", "/api/admin/pages/" + key, {}).then(function () { toast("Original text restored"); go("#/pages/" + key); }).catch(fail);
+      } }, "Put back all original text");
+      main.appendChild(h("div", { class: "editor" }, form, h("div", { class: "savebar" }, h("div", { class: "card" },
+        h("div", { class: "state" }, status), saveBtn,
+        h("p", { class: "hint", style: "margin:0" }, "Changes go live as soon as you save. Fields you don't touch keep the original text."),
+        h("div", { class: "links" }, h("a", { href: page.path, target: "_blank", rel: "noopener" }, "Open the page ↗"), resetAll)))));
     }).catch(function (e) { loadError(main, e); });
   }
 

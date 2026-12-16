@@ -205,7 +205,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 1080px) {
-  .editor { grid-template-columns: 1fr; }
+  .editor { grid-template-columns: minmax(0, 1fr); }
   .savebar { position: static; order: -1; }
 }
 @media (max-width: 860px) {
@@ -223,3 +223,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .card { padding: 18px; }
 }
 @media (min-width: 861px) { .close-nav { display: none !important; } }
+
+/* page text editor */
+.pf { display: flex; flex-direction: column; gap: 6px; }
+.pf-edited { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.linkish { background: none; border: 0; padding: 0; min-height: 32px; font: inherit; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.li-list { display: flex; flex-direction: column; gap: 8px; }
+.li { border: 1px solid var(--rule); border-radius: 12px; background: #fcfbf8; }
+.li-row { display: flex; align-items: center; gap: 4px; padding-right: 6px; }
+.li-head { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 14px; background: none; border: 0; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.li-head:hover .li-t { color: var(--accent); }
+.li-n { flex: 0 0 auto; font-size: 12px; color: var(--faint); min-width: 18px; }
+.li-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.li-acts { display: flex; }
+.li-body { padding: 4px 14px 16px; border-top: 1px solid var(--rule); padding-top: 14px; }
+.li-list > div:last-child:not(.li) { margin-top: 4px; }
+.pf, .li, .li-row { min-width: 0; }

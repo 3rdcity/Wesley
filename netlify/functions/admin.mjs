@@ -6,12 +6,15 @@
 //   PUT    /api/admin/:collection/:id          update
 //   DELETE /api/admin/:collection/:id
 //   GET    /api/admin/seo   PUT /api/admin/seo   site-wide SEO settings
+//   GET    /api/admin/pages  PUT /api/admin/pages/:page   editable page text (lib/pages.js)
 //   GET    /api/admin/doi?doi=10.xxxx/yyyy     look up a DOI on Crossref to prefill a publication
 import {
   handle, json, error, readJsonBody, requireAdmin, readDoc, writeDoc,
   purgePublicCache, newId, COLLECTIONS, HttpError,
 } from "../lib/core.mjs";
-import { SCHEMAS, cleanDoi, cleanSeo } from "../lib/schema.mjs";
+import { SCHEMAS, cleanDoi, cleanSeo, cleanPage } from "../lib/schema.mjs";
+import { PAGES } from "../lib/pages.js";
+import PAGE_DEFAULTS from "../lib/page-defaults.json" with { type: "json" };
 import { mergeSeo } from "../lib/seo.js";
 
 function uniqueSlug(items, slug, selfId) {
@@ -173,6 +176,20 @@ export default handle(async (req, context) => {
       await writeDoc("seo", clean);
       await purgePublicCache();
       return json({ settings: mergeSeo(clean) });
+    }
+    return error(405, "Method not allowed.");
+  }
+
+  if (collection === "pages") {
+    const stored = await readDoc("pages");
+    if (req.method === "GET" && !id) return json({ pages: PAGES, defaults: PAGE_DEFAULTS, overrides: stored });
+    if (req.method === "PUT" && id) {
+      const overrides = cleanPage(id, await readJsonBody(req), PAGE_DEFAULTS[id]);
+      const next = { ...stored };
+      if (Object.keys(overrides).length) next[id] = overrides; else delete next[id];
+      await writeDoc("pages", next);
+      await purgePublicCache();
+      return json({ overrides: next[id] || {} });
     }
     return error(405, "Method not allowed.");
   }
