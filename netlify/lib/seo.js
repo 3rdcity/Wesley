@@ -1,16 +1,16 @@
 // SEO helpers shared by the edge function (Deno) and the Node functions.
 // Plain JavaScript with no imports, so it runs in both runtimes.
 
-export const PAGE_KEYS = ["home", "about", "research", "pluricarb", "publications", "workshops", "news", "contact"];
+export const PAGE_KEYS = ["home", "about", "research", "pluricarb", "publications", "news", "contact"];
 
 export const PAGE_PATHS = {
   home: "/", about: "/about", research: "/research", pluricarb: "/pluricarb",
-  publications: "/publications", workshops: "/workshops", news: "/news", contact: "/contact",
+  publications: "/publications", news: "/news", contact: "/contact",
 };
 
 export const PAGE_LABELS = {
   home: "Home", about: "About", research: "Research", pluricarb: "PluriCarb",
-  publications: "Publications & Talks", workshops: "Workshops", news: "News", contact: "Contact",
+  publications: "Publications & Talks", news: "News", contact: "Contact",
 };
 
 export const PROFILE_KEYS = ["orcid_url", "scholar_url", "linkedin_url", "cv_url"];
@@ -19,8 +19,8 @@ export const DEFAULT_SEO = {
   site_name: "Wesley Maraire",
   title_format: "{site} — {title}",
   default_description: "Wesley Maraire is a socio-legal scholar and Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, Faculty of Law, University of Copenhagen.",
-  default_image: "/images/hero.jpg",
-  site_url: "https://wesleymaraire.com",
+  default_image: "/images/share-portrait.jpg", // 1200 × 630 crop of the portrait
+  site_url: "https://wmaraire.com",
   twitter_handle: "",
   google_verification: "",
   bing_verification: "",
@@ -36,12 +36,11 @@ export const DEFAULT_SEO = {
   pages: {
     home: { title: "Socio-legal scholar", description: "", image: "", noindex: false },
     about: { title: "About", description: "About Wesley Maraire, socio-legal scholar trained in political science, sociology and law: positions, education, fellowships and languages.", image: "/images/wesley-portrait.jpg", noindex: false },
-    research: { title: "Research", description: "Research areas: access to justice and dispute resolution, climate and environmental governance, legal pluralism and decolonial theory, and law, inequality and institutional design.", image: "", noindex: false },
+    research: { title: "Research", description: "Research areas: access to justice and dispute resolution, climate and environmental governance, legal pluralism, decolonial and deimperial theory, and law, inequality and institutional design.", image: "", noindex: false },
     pluricarb: { title: "PluriCarb", description: "PluriCarb: Transnational Carbon Governance: Legal Pluralism and Cross-Border CCS Regulation in the North Sea. A Marie Skłodowska-Curie project at CLIMA.", image: "/images/north-sea.jpg", noindex: false },
-    publications: { title: "Publications & Talks", description: "Peer-reviewed articles, policy briefs, work in progress, talks, teaching and podcasts by Wesley Maraire.", image: "", noindex: false },
-    workshops: { title: "Workshops", description: "Workshops and conferences where Wesley Maraire presents papers and chairs panels.", image: "", noindex: false },
+    publications: { title: "Publications & Talks", description: "Peer-reviewed articles, policy briefs, work in progress, talks, podcasts, teaching and supervision by Wesley Maraire.", image: "", noindex: false },
     news: { title: "News", description: "News and updates from Wesley Maraire and the PluriCarb project.", image: "", noindex: false },
-    contact: { title: "Contact", description: "Get in touch with Wesley Maraire about research partnerships, policy dialogue and speaking.", image: "", noindex: false },
+    contact: { title: "Contact", description: "Email Wesley Maraire about research collaboration, advisory work, peer review, supervision and speaking invitations.", image: "", noindex: false },
   },
 };
 
@@ -49,7 +48,7 @@ export const DEFAULT_SEO = {
 export function pageKeyForPath(pathname) {
   const p = String(pathname || "/").replace(/\/index\.html$/, "/").replace(/\.html$/, "").replace(/\/+$/, "") || "/";
   if (p === "/") return "home";
-  const m = p.match(/^\/(about|research|pluricarb|publications|workshops|news|contact)$/);
+  const m = p.match(/^\/(about|research|pluricarb|publications|news|contact)$/);
   return m ? m[1] : null;
 }
 
@@ -57,6 +56,11 @@ export function pageKeyForPath(pathname) {
 // on first load, so a stored value that still equals an old default means
 // "never changed in the admin": the current default is used instead.
 const OLD_DEFAULTS = new Set([
+  "https://wesleymaraire.com", // the site was never on this domain; it's wmaraire.com
+  "/images/hero.jpg",
+  "Research areas: access to justice and dispute resolution, climate and environmental governance, legal pluralism and decolonial theory, and law, inequality and institutional design.",
+  "Peer-reviewed articles, policy briefs, work in progress, talks, teaching and podcasts by Wesley Maraire.",
+  "Get in touch with Wesley Maraire about research partnerships, policy dialogue and speaking.",
   "Wesley Maraire is a sociolegal researcher and Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, University of Copenhagen, working on access to justice and climate governance.",
   "Sociolegal researcher",
   "About Wesley Maraire, sociolegal researcher trained in law, sociology and political science.",
@@ -311,6 +315,7 @@ export function sitemapXml({ seo: rawSeo, articles, newsEnabled, requestUrl }) {
       if (k === "news" && !newsEnabled) continue;
       if (!seo.pages[k].noindex) urls.push({ loc: origin + PAGE_PATHS[k] });
     }
+    for (const path of ["/privacy", "/accessibility"]) urls.push({ loc: origin + path });
     if (newsEnabled) for (const a of articles) {
       if (a.status === "published" && !a.noindex && !a.external_url) urls.push({ loc: `${origin}/news/${encodeURIComponent(a.slug)}`, lastmod: a.updated_at || a.date });
     }

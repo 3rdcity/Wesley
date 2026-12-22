@@ -4,16 +4,12 @@
     "hero_subtitle": "Marie Skłodowska-Curie Postdoctoral Fellow\nCentre for Climate Change Law and Governance (CLIMA), Faculty of Law, University of Copenhagen",
     "hero_button": "Explore PluriCarb",
     "hero_button_url": "/pluricarb",
-    "hero_image": "/images/hero.jpg",
-    "hero_image_alt": "Aerial view of a river winding through forest at sunrise",
+    "portrait": "/images/wesley-portrait.jpg",
+    "portrait_alt": "Portrait of Wesley Maraire",
     "about_lead": "Socio-legal scholar with interdisciplinary training in ==political science, sociology, and law==. My work examines legal pluralism, access to justice, and climate governance through empirical research across multiple institutional contexts.",
     "about_body": "I am currently a Marie Skłodowska-Curie Postdoctoral Fellow at the Faculty of Law, University of Copenhagen, where I lead the project [*Transnational Carbon Governance: Legal Pluralism and Cross-Border CCS Regulation in the North Sea (PluriCarb)*](/pluricarb).\n\nMy research is grounded in Zimbabwe, Norway, Denmark, and the Netherlands as sites of intellectual and empirical engagement, and extends comparatively across Africa, Europe, and other legally plural settings.\n\nAcross my work, I analyse how formal legal systems interact with lived normative orders, and how institutional design shapes access to justice, environmental governance, and inequality. I combine qualitative socio-legal methods with comparative analysis, and engage with both academic and policy audiences. Before my fellowship, I spent more than a decade in consulting, research management and sustainability roles in South Africa, Zimbabwe and Norway.",
     "card_project": "PluriCarb: cross-border carbon storage ==under fragmented rules, overlapping mandates and shifting definitions,== in the North Sea.",
     "card_project_meta": "Current project · CLIMA",
-    "portrait": "/images/wesley-portrait.jpg",
-    "portrait_alt": "Portrait of Wesley Maraire in a navy blazer and black turtleneck",
-    "portrait_name": "Wesley Maraire",
-    "portrait_role": "Socio-legal scholar",
     "card_big": "MSCA",
     "card_title": "Postdoctoral Fellowship",
     "card_text": "Marie Skłodowska-Curie Actions, the EU's flagship programme for researcher mobility.",
@@ -104,15 +100,15 @@
       }
     ],
     "contact_heading": "Get in touch",
-    "contact_text": "Research partnerships, policy dialogue and speaking invitations."
+    "contact_text": "Research collaboration, advisory work, peer review, supervision and speaking invitations."
   },
   "about": {
     "eyebrow": "Socio-legal scholar · Law, sociology, political science",
     "intro": "Marie Skłodowska-Curie Postdoctoral Fellow at CLIMA, the Centre for Climate Change Law and Governance, Faculty of Law, University of Copenhagen.",
     "portrait": "/images/wesley-portrait.jpg",
-    "portrait_alt": "Portrait of Wesley Maraire in a navy blazer and black turtleneck",
+    "portrait_alt": "Portrait of Wesley Maraire",
     "bio_heading": "Studying how law works where people actually live it",
-    "bio": "I am a socio-legal scholar with interdisciplinary training in political science, sociology and law. My work examines access to justice, dispute resolution and climate-related environmental governance.\n\nI draw on legal pluralism and decolonial legal theory to ask who holds authority, whose rules count, and how governance plays out across local, national and international levels.\n\nAt CLIMA I lead PluriCarb, a Marie Skłodowska-Curie project on the legitimacy and effectiveness of cross-border carbon capture and storage governance in the North Sea. I am also a Fellow of the Centre on Law and Social Transformation.\n\nBefore my fellowship, I spent more than a decade combining research with professional practice. At Frost & Sullivan in Cape Town, I built and led a 15-analyst Best Practices research unit covering the Middle East and Africa. In Zimbabwe, I served as Executive Director of the Inspired Zimbabwe Foundation and co-founded Tiritose Sustainable Travel, which I led to Global Sustainable Tourism Council and Fair Trade Tourism certification. In Norway, I analysed EU sustainability reporting regulations for corporate clients at Sustainability Hub Norway, then managed the Habitable Air research project and led communications for the Global Research Programme on Inequality at the University of Bergen.",
+    "bio": "I am a socio-legal scholar with interdisciplinary training in political science, sociology and law. My work examines access to justice, dispute resolution and climate-related environmental governance.\n\nI draw on legal pluralism, decolonial and deimperial theory, multilevel climate governance and regulatory theory to ask who holds authority, whose rules count, and how governance plays out across local, national and international levels.\n\nAt CLIMA I lead PluriCarb, a Marie Skłodowska-Curie project on the legitimacy and effectiveness of cross-border carbon capture and storage governance in the North Sea. I am also a Fellow of the Centre on Law and Social Transformation.\n\nBefore my fellowship, I spent more than a decade combining research with professional practice. At Frost & Sullivan in Cape Town, I built and led a 15-analyst Best Practices research unit covering the Middle East and Africa. In Zimbabwe, I served as Interim Executive Director of the Inspired Zimbabwe Foundation and co-founded Tiritose Sustainable Travel, which I led to Global Sustainable Tourism Council and Fair Trade Tourism certification. In Norway, I analysed EU sustainability reporting regulations for corporate clients at Sustainability Hub Norway, then managed the Habitable Air research project and led communications for the Global Research Programme on Inequality at the University of Bergen.",
     "video_label": "Watch me talk about why I chose my research topic",
     "video_url": "https://www.youtube.com/shorts/hBn3G_bs5Is",
     "linkedin_label": "View LinkedIn profile",
@@ -190,7 +186,7 @@
       },
       {
         "years": "2016–2018",
-        "title": "Business Developer & Executive Director",
+        "title": "Business Developer & Interim Executive Director",
         "org": "Inspired Zimbabwe Foundation, Harare"
       },
       {
@@ -201,6 +197,12 @@
     ],
     "education_heading": "Education",
     "education": [
+      {
+        "years": "2026",
+        "title": "Basic programme in university pedagogy (UPED), 200 hours",
+        "org": "University of Bergen",
+        "note": ""
+      },
       {
         "years": "2024",
         "title": "PhD in Law",
@@ -261,8 +263,16 @@
         "text": "Law rarely comes from one source. State, regional, international and community norms overlap, and the overlaps shape outcomes."
       },
       {
-        "title": "Decolonial legal theory",
-        "text": "Questioning whose knowledge and whose institutions are treated as the default, and who is left out of governance."
+        "title": "Decolonial and deimperial theory",
+        "text": "Questioning whose knowledge and whose institutions are treated as the default, and who is left out of governance. Following Kuan-Hsing Chen (2010), deimperialisation extends this question to former imperial centres, including Europe’s own institutions."
+      },
+      {
+        "title": "Multilevel climate governance",
+        "text": "How climate law allocates authority between the EU, the EEA, states and treaty bodies, and how legal definitions shape who governs."
+      },
+      {
+        "title": "Regulatory theory",
+        "text": "How rules are designed, read and enforced, and why they work or fail in practice, from labour regulation in Cape Town’s clothing industry to the rules on carbon storage under the North Sea."
       }
     ],
     "languages": "English, Shona, and Norwegian.",
@@ -349,7 +359,7 @@
     "outputs": [
       {
         "label": "Presentation · 2026",
-        "title": "Definitions as jurisdictional devices in EU/EEA Carbon Capture and Storage",
+        "title": "Definitions as Jurisdictional Devices in EU/EEA Carbon Capture and Storage Law",
         "details": "13th European Environmental Law Forum (EELF) Conference, Copenhagen, August 2026"
       },
       {
@@ -359,8 +369,8 @@
       },
       {
         "label": "Data deposit · Forthcoming",
-        "title": "Zenodo deposit (title to follow)",
-        "details": "DOI: [10.5281/zenodo.23269469](https://doi.org/10.5281/zenodo.23269469)"
+        "title": "Coded census of legal definitions in cross-border carbon capture and storage law (Zenodo)",
+        "details": ""
       }
     ],
     "acknowledgement": "Funded by the European Union. This project has received funding from the European Union’s Horizon Europe research and innovation programme under the Marie Skłodowska-Curie grant agreement No 101281742. Views and opinions expressed are those of the author only and do not necessarily reflect those of the European Union or the European Research Executive Agency (REA). Neither the European Union nor the granting authority can be held responsible for them."
@@ -373,15 +383,30 @@
   },
   "publications": {
     "title": "Publications\n& Talks",
-    "intro": "Peer-reviewed articles, policy briefs, work in progress, talks, teaching and podcast. For a full and current record, see my LinkedIn and ORCID profiles."
-  },
-  "workshops": {
-    "title": "Workshops",
-    "intro": "Workshops and conferences where Wesley presents work in progress and chairs panels. Programmes are linked where available.",
-    "list_heading": "Workshops & Conferences"
+    "intro": "Peer-reviewed articles, policy briefs, work in progress, talks, podcasts, teaching and supervision. For a full and current record, see my LinkedIn and ORCID profiles."
   },
   "contact": {
-    "title": "Let's\nCollaborate",
-    "intro": "Open to research partnerships, policy dialogue with regulators and ministries, media enquiries and invitations to speak on climate law and governance."
+    "title": "Collaboration and enquiries",
+    "intro": "I welcome approaches from colleagues, institutions and organisations working on access to justice, climate and environmental governance, legal pluralism, and law and inequality. I am open to:",
+    "open_to": [
+      {
+        "text": "research collaborations, including invitations to join consortia and projects led by other scholars"
+      },
+      {
+        "text": "advisory and consultancy work"
+      },
+      {
+        "text": "peer review for journals"
+      },
+      {
+        "text": "board and committee service"
+      },
+      {
+        "text": "supervision of Master’s and PhD students"
+      },
+      {
+        "text": "media enquiries and invitations to speak"
+      }
+    ]
   }
 }

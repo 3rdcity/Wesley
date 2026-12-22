@@ -2,14 +2,15 @@
   {
     "id": "strand-1",
     "title": "Access to Justice & Dispute Resolution",
+    "teaser": "How people seek remedies, and what makes justice attainable in practice.",
     "summary": "How people look for remedies when something goes wrong, and which forums they turn to: courts, administrative bodies, customary and community mechanisms. The focus is on what makes justice reachable in practice, not just on paper.",
     "tags": [
       "Dispute resolution",
       "Courts",
       "Remedies"
     ],
-    "image": "/images/access-to-justice.jpg",
-    "image_alt": "Classical stone columns of a courthouse in sunlight",
+    "image": "",
+    "image_alt": "",
     "related_label": "Related publications",
     "related": [
       {
@@ -19,67 +20,94 @@
       },
       {
         "title": "The Pursuit of an Appropriate Dispute Resolution Philosophy for Africa",
-        "note": "Journal of African Law, 2024",
+        "note": "Journal of African Law, 2025",
         "url": "https://doi.org/10.1017/S0021855324000251"
       }
     ],
     "link_url": "",
     "link_label": "",
     "status": "published",
-    "order": 0
+    "order": 0,
+    "rev": 1
   },
   {
     "id": "strand-2",
     "title": "Climate & Environmental Governance",
+    "teaser": "How climate regulation distributes authority across levels of governance. The home of PluriCarb.",
     "summary": "How climate and environmental regulation distributes authority across governance levels, and whether the resulting arrangements are legitimate and effective. This strand is the home of the current PluriCarb project on cross-border carbon capture and storage.",
     "tags": [
       "EU climate law",
       "Multilevel governance",
       "CCS"
     ],
-    "image": "/images/climate.jpg",
-    "image_alt": "Wind turbine standing over cracked, drought-dry earth",
-    "related_label": "Related publications",
-    "related": [],
+    "image": "",
+    "image_alt": "",
+    "related_label": "Related outputs",
+    "related": [
+      {
+        "title": "Definitions as Jurisdictional Devices in EU/EEA Carbon Capture and Storage Law",
+        "note": "13th European Environmental Law Forum (EELF) Conference, Copenhagen, 2026",
+        "url": "https://www.eelf.info/files/uploads/Conferences/EELF%202026%20Programme%200823.pdf"
+      },
+      {
+        "title": "Carbon Capture & Storage and the Limits of Existing Regulation: Towards a new Governance Framework",
+        "note": "GNTS Workshop, Voss, 2026",
+        "url": ""
+      }
+    ],
     "link_url": "/pluricarb",
     "link_label": "Go to PluriCarb",
     "status": "published",
-    "order": 1
+    "order": 1,
+    "rev": 1
   },
   {
     "id": "strand-3",
-    "title": "Legal Pluralism & Decolonial Theory",
-    "summary": "The theoretical spine of the work. Legal pluralism treats law as coming from many sources at once. Decolonial theory asks whose institutions and knowledge are treated as the default, and who is left out.",
+    "title": "Legal Pluralism, Decolonial & Deimperial Theory",
+    "teaser": "Law from many sources, and whose knowledge counts as the default.",
+    "summary": "The theoretical spine of the work. Legal pluralism treats law as coming from many sources at once. Decolonial theory asks whose institutions and knowledge are treated as the default, and who is left out. Deimperial theory turns the same question on former imperial centres.",
     "tags": [
       "Theory",
       "Sociology of law"
     ],
-    "image": "/images/legal.jpg",
-    "image_alt": "Gavel and brass scales of justice on a wooden desk",
-    "related_label": "Related publication",
+    "image": "",
+    "image_alt": "",
+    "related_label": "Related publications",
     "related": [
       {
         "title": "The Pursuit of an Appropriate Dispute Resolution Philosophy for Africa",
-        "note": "Journal of African Law, 2024",
+        "note": "Journal of African Law, 2025",
         "url": "https://doi.org/10.1017/S0021855324000251"
+      },
+      {
+        "title": "Å se hvordan Norge ser på seg selv: Seksti år med partnerskap uten transformasjon",
+        "note": "Norsk antropologisk tidsskrift, forthcoming 2027",
+        "url": ""
+      },
+      {
+        "title": "Systemic Hijacking and the Cultural Politics of Deimperialisation",
+        "note": "Under review",
+        "url": ""
       }
     ],
     "link_url": "",
     "link_label": "",
     "status": "published",
-    "order": 2
+    "order": 2,
+    "rev": 1
   },
   {
     "id": "strand-4",
     "title": "Law, Inequality and Institutional Design",
+    "teaser": "How legal and regulatory systems reproduce or mitigate inequality.",
     "summary": "Across projects, I study how legal and regulatory systems reproduce or mitigate inequality. This includes work on labour regulation, governance structures, and policy implementation across different institutional environments.",
     "tags": [
       "Inequality",
       "Labour regulation",
       "Institutional design"
     ],
-    "image": "/images/natural-resources.jpg",
-    "image_alt": "Aerial view of a river winding through mangrove forest",
+    "image": "",
+    "image_alt": "",
     "related_label": "Related",
     "related": [
       {
@@ -89,13 +117,14 @@
       },
       {
         "title": "Policy briefs on air quality, inequality and climate change",
-        "note": "With K.R. Chance, University of Bergen, 2025",
+        "note": "With Kerry Ryan Chance, University of Bergen, 2025",
         "url": "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published"
       }
     ],
     "link_url": "",
     "link_label": "",
     "status": "published",
-    "order": 3
+    "order": 3,
+    "rev": 1
   }
 ]

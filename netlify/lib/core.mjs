@@ -40,6 +40,42 @@ export const limitStore = () => getStore({ name: "ratelimits", consistency: "str
 // JSON. The next read replaces the live copy with the bundled one (once per rev;
 // applied revs are kept under "_seedrev/<name>"). Items deleted in the admin
 // stay deleted.
+//
+// To take a bundled item off a live site, replace it in the JSON with
+// { "id": "...", "removed": true, "rev": <higher number> }. The next read deletes
+// it (once), and it's never seeded into a fresh store.
+// Page text: when the bundled HTML gets new wording that must show even if
+// someone already changed that field in the admin, list the fields here under
+// a new id. The next read drops those stored overrides, once per id.
+const PAGE_RESETS = {
+  "2026-12-22-wesley-feedback": {
+    home: ["hero_image", "hero_image_alt", "portrait", "portrait_alt", "portrait_name", "portrait_role", "contact_text", "research_text", "card_text"],
+    about: ["bio", "positions_a", "theory", "theory_heading", "education", "portrait_alt"],
+    pluricarb: ["outputs"],
+    publications: ["intro"],
+    contact: ["title", "intro"],
+    workshops: ["title", "intro", "list_heading"],
+  },
+};
+
+async function applyPageResets(store, data) {
+  const done = new Set((await store.get("_pageresets", { type: "json" })) ?? []);
+  const todo = Object.keys(PAGE_RESETS).filter((id) => !done.has(id));
+  if (!todo.length) return data;
+  const next = structuredClone(data);
+  for (const id of todo) {
+    for (const [page, keys] of Object.entries(PAGE_RESETS[id])) {
+      if (!next[page]) continue;
+      for (const k of keys) delete next[page][k];
+      if (!Object.keys(next[page]).length) delete next[page];
+    }
+    done.add(id);
+  }
+  await store.setJSON("pages", next);
+  await store.setJSON("_pageresets", [...done]);
+  return next;
+}
+
 const FIRST_SEED_IDS = ["pub-adr-africa", "pub-access-justice-zim", "clima-fellowship"];
 
 export async function readDoc(name) {
@@ -47,14 +83,16 @@ export async function readDoc(name) {
   const data = await store.get(name, { type: "json" });
   const seed = SEEDS[name] ?? [];
   if (data === null || data === undefined) {
-    const fresh = structuredClone(seed); // arrays, except "seo" (an object)
+    const fresh = structuredClone(Array.isArray(seed) ? seed.filter((x) => !x.removed) : seed); // arrays, except "seo" and "pages" (objects)
     await store.setJSON(name, fresh);
+    if (name === "pages") await store.setJSON("_pageresets", Object.keys(PAGE_RESETS));
     if (Array.isArray(fresh)) {
-      await store.setJSON(`_seeded/${name}`, fresh.map((x) => x.id));
-      await store.setJSON(`_seedrev/${name}`, Object.fromEntries(fresh.filter((x) => x.rev).map((x) => [x.id, x.rev])));
+      await store.setJSON(`_seeded/${name}`, seed.map((x) => x.id));
+      await store.setJSON(`_seedrev/${name}`, Object.fromEntries(seed.filter((x) => x.rev).map((x) => [x.id, x.rev])));
     }
     return fresh;
   }
+  if (name === "pages") return applyPageResets(store, data);
   if (!Array.isArray(data) || !Array.isArray(seed)) return data;
   return syncSeeds(store, name, data, seed);
 }
@@ -68,16 +106,17 @@ async function syncSeeds(store, name, data, seed) {
 
   const byId = new Map(data.map((x, i) => [x.id, i]));
   for (const x of revised) {
-    if (byId.has(x.id)) data[byId.get(x.id)] = structuredClone(x);
+    if (byId.has(x.id)) data[byId.get(x.id)] = x.removed ? null : structuredClone(x);
     revs[x.id] = x.rev;
   }
+  data = data.filter(Boolean);
   for (const x of fresh) {
-    if (!byId.has(x.id)) data.push(structuredClone(x));
+    if (!byId.has(x.id) && !x.removed) data.push(structuredClone(x));
     offered.add(x.id);
     if (x.rev) revs[x.id] = x.rev;
   }
   // Bundled items take the bundled order; anything added in the admin keeps its place after them.
-  const seedOrder = new Map(seed.map((x, i) => [x.id, i]));
+  const seedOrder = new Map(seed.filter((x) => !x.removed).map((x, i) => [x.id, i]));
   let next = seed.length;
   for (const x of data) x.order = seedOrder.has(x.id) ? seedOrder.get(x.id) : next++;
   data.sort((a, b) => a.order - b.order);

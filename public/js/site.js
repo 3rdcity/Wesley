@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var ACCENT = "#8a6a3e", MUTED = "#57524a", FAINT = "#6b665d", RULE = "rgba(20,20,18,.14)";
+  var ACCENT = "#7f6136", MUTED = "#57524a", FAINT = "#6b665d", RULE = "rgba(20,20,18,.14)";
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   function h(tag, attrs) {
@@ -57,7 +57,7 @@
     var byline = h("p", { style: "margin:6px 0 0;font-size:14px;color:" + MUTED });
     (ws ? [venue, p.details, p.city] : [p.authors, venue, p.details]).filter(Boolean).forEach(function (x, i) { if (i) add(byline, " · "); add(byline, x); });
     var links = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:13px" },
-      p.url ? link(p.url, ws ? (/\.pdf($|[?#])/i.test(p.url) ? "Programme (PDF)" : "Event page") : p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? (/policy brief/i.test(p.type || "") ? "Read the policy briefs" : "Read the article") : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
+      p.url ? link(p.url, ws ? (/\.pdf($|[?#])/i.test(p.url) ? "Programme (PDF)" : "Event page") : p.kind === "publication" && !/nva\.sikt\.no/.test(p.url) ? (/policy brief/i.test(p.type || "") ? "Read the brief (PDF)" : /public writing|blog|op-ed|commentary/i.test(p.type || "") ? "Read the piece" : "Read the article") : "More details", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null,
       p.pdf_url ? link(p.pdf_url, "PDF", "color:" + MUTED + ";border-bottom:1px solid currentColor") : null,
       p.doi ? h("span", { style: "color:" + FAINT }, "DOI " + p.doi) : null);
     return h("article", { style: "display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px 48px;padding:28px 0;border-top:1px solid " + RULE },
@@ -73,15 +73,19 @@
         links.childNodes.length ? links : null));
   }
 
+  // Talks read "Month YYYY · City" (or the year alone when that's all we know).
   function talkCard(t) {
     var meta = [t.when || t.year, t.city].filter(Boolean).join(" · ");
+    var more = h("div", { style: "display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px;font-size:13px" },
+      t.recording_url ? link(t.recording_url, "Watch the recording", "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null);
     // No photo: skip the empty frame and draw a rule above the text instead.
     return h("article", t.image ? null : { style: "border-top:1px solid " + RULE + ";padding-top:4px" },
       t.image ? frame(t.image, t.image_alt, "220px") : null,
       h("p", { style: "margin:16px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:" + FAINT }, meta),
       h("h3", { style: "margin:6px 0 0;font-size:18px;font-weight:500" }, t.url ? link(t.url, t.title) : t.title),
       t.venue ? h("p", { style: "margin:4px 0 0;font-size:14px;color:" + MUTED }, t.venue) : null,
-      t.summary ? h("p", { style: "margin:8px 0 0;font-size:14px;color:" + MUTED }, t.summary) : null);
+      t.summary ? h("p", { style: "margin:8px 0 0;font-size:14px;color:" + MUTED }, t.summary) : null,
+      more.childNodes.length ? more : null);
   }
 
   // Publications are grouped under headings by their type, in this order.
@@ -90,9 +94,8 @@
     ["Book reviews", /book review/i],
     ["Books and book chapters", /^book$|book chapter/i],
     ["Doctoral thesis", /phd|doctoral/i],
-    ["Policy briefs", /policy brief/i,
-      ["Launched at the UN High-Level Political Forum, New York, July 2025. ",
-       "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published", "Read the policy briefs"]],
+    // [heading, type pattern, optional intro line]
+    ["Policy briefs", /policy brief/i, ["Three briefs for the Habitable Air project, launched at the UN High-Level Political Forum, New York, July 2025. Each links to its PDF at the University of Bergen."]],
     ["Forthcoming and work in progress", /forthcoming|under review|in preparation|in press|accepted/i],
     ["Working paper", /working paper/i],
     ["Reports", /report/i],
@@ -113,7 +116,7 @@
       var def = PUB_GROUPS[g] || ["Other publications"];
       var head = h("div", { style: "margin-top:" + (out.length ? "64px" : "0") },
         h("h3", { style: "margin:0;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.12em;color:" + FAINT }, def[0]));
-      if (def[2]) add(head, h("p", { style: "margin:10px 0 0;font-size:14px;color:" + MUTED }, def[2][0], link(def[2][1], def[2][2], "color:" + ACCENT + ";border-bottom:1px solid currentColor")));
+      if (def[2]) add(head, h("p", { style: "margin:10px 0 0;font-size:14px;color:" + MUTED }, def[2][0], def[2][1] ? link(def[2][1], def[2][2], "color:" + ACCENT + ";border-bottom:1px solid currentColor") : null));
       out.push(head);
       buckets[g].forEach(function (p) { out.push(publicationRow(p)); });
       out.push(h("div", { style: "border-top:1px solid " + RULE }));
@@ -123,7 +126,12 @@
 
   function renderPublicationsPage(items) {
     var pubs = items.filter(function (x) { return x.kind === "publication"; });
-    var talks = items.filter(function (x) { return x.kind === "talk"; });
+    var talks = items.filter(function (x) { return x.kind === "talk" || x.kind === "workshop"; }); // workshops were folded into talks
+    // Newest first: by year, then by month where "when" names one; year-only talks close their year.
+    function month(t) { var m = MONTHS.indexOf(String(t.when || "").split(" ")[0]); return m; }
+    talks = talks.map(function (t, i) { return [t, i]; }).sort(function (a, b) {
+      return (b[0].year || 0) - (a[0].year || 0) || month(b[0]) - month(a[0]) || a[1] - b[1];
+    }).map(function (x) { return x[0]; });
     var teaching = items.filter(function (x) { return x.kind === "teaching"; });
     var list = $('[data-wm-render="publications"]');
     if (list) renderPublicationList(list, pubs);
@@ -148,14 +156,6 @@
     });
   }
 
-  function renderWorkshopsPage(items) {
-    var list = $('[data-wm-render="workshops"]');
-    if (!list) return;
-    var ws = items.filter(function (x) { return x.kind === "workshop"; });
-    fill(list, ws.length ? ws.map(publicationRow).concat(h("div", { style: "border-top:1px solid " + RULE }))
-      : [h("p", { style: "margin:0;padding:28px 0;color:" + MUTED }, "Nothing listed yet.")]);
-  }
-
   // ---------- home page ----------
 
   var KIND_FILTER = { publication: "pub", talk: "talk", teaching: "teach" };
@@ -171,7 +171,7 @@
   function renderHomeWork(items) {
     var box = $('[data-wm-render="home-work"]');
     if (!box) return;
-    items = items.filter(function (x) { return KIND_FILTER[x.kind]; }); // no workshops on the home page
+    items = items.filter(function (x) { return KIND_FILTER[x.kind]; });
     var shown = items.filter(function (x) { return x.home; });
     if (!shown.length) shown = items.slice(0, 3);
     fill(box, shown.map(homeWorkCard));
@@ -338,13 +338,15 @@
           return [r.url ? link(r.url, r.title, "color:" + ACCENT + ";text-decoration:underline;text-underline-offset:3px") : h("span", null, r.title),
             r.note ? h("span", { style: "margin-top:-6px;color:" + FAINT + ";font-size:13px" }, r.note) : null];
         })) : null);
-    var img = strandImage(s, "height:340px;border-radius:22px");
+    // No image (the default since Dec 2026): the text runs on its own.
+    var img = s.image ? strandImage(s, "height:340px;border-radius:22px") : null;
+    if (!img) text.style.maxWidth = "820px";
     return h("article", { id: "area-" + (i + 1) },
       h("div", { style: "display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:20px;border-bottom:1px solid " + RULE },
         h("h2", { style: "margin:0;font-size:clamp(28px, 3vw, 40px);font-weight:400" }, s.title),
         h("span", { class: "disp", style: "font-size:24px" }, pad2(i + 1))),
-      h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr));gap:40px 64px;margin-top:40px;align-items:center" },
-        i % 2 ? [text, img] : [img, text]));
+      img ? h("div", { style: "display:grid;grid-template-columns:repeat(auto-fit, minmax(min(100%, 420px), 1fr));gap:40px 64px;margin-top:40px;align-items:center" },
+        i % 2 ? [text, img] : [img, text]) : h("div", { style: "margin-top:32px" }, text));
   }
 
   function renderStrands(strands) {
@@ -359,15 +361,16 @@
     if (/^#area-\d+$/.test(location.hash)) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
   }
 
+  // Home research cards: number, title and a one-line summary. No photos.
   function renderHomeStrands(strands) {
     var box = $('[data-wm-render="home-strands"]');
     if (!box || !strands.length) return;
     fill(box, strands.map(function (s, i) {
-      var tile = strandImage(s, "border-radius:22px;height:240px;padding:16px;display:flex;flex-direction:column;justify-content:space-between");
-      var a = h("a", { href: "/research#area-" + (i + 1), class: tile.className, style: tile.getAttribute("style") },
-        h("span", { style: "align-self:flex-start;padding:6px 14px;border-radius:999px;background:#f5f2ec;color:#141412;font-size:13px;text-transform:none;letter-spacing:0" }, s.title),
-        h("span", { style: "align-self:flex-end;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#f5f2ec;color:#141412" }, arrow()));
-      return a;
+      return h("a", { href: "/research#area-" + (i + 1), class: "strand-card" },
+        h("span", { class: "disp strand-card-n" }, pad2(i + 1)),
+        h("span", { class: "strand-card-t" }, s.title),
+        s.teaser ? h("span", { class: "strand-card-s" }, s.teaser) : null,
+        h("span", { class: "strand-card-a" }, arrow()));
     }));
   }
 
@@ -424,7 +427,6 @@
     if (d.strands && d.strands.length) { renderStrands(d.strands); renderHomeStrands(d.strands); strandCount(d.strands.length); }
     if (d.communities) renderCommunities(d.communities);
     renderPublicationsPage(pubs);
-    renderWorkshopsPage(pubs);
     renderHomeWork(pubs);
     renderHomeNews(articles);
     renderFeatured(articles);

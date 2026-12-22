@@ -35,12 +35,12 @@
     "url": "https://doi.org/10.1017/S0021855324000251",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7A4F20403D74637C2CE299632C20EF27/S0021855324000251a.pdf/div-class-title-the-pursuit-of-an-appropriate-dispute-resolution-philosophy-for-africa-div.pdf",
     "doi": "10.1017/S0021855324000251",
-    "image": "/images/legal.jpg",
-    "image_alt": "Gavel and scales of justice on a wooden desk",
+    "image": "",
+    "image_alt": "",
     "home": false,
     "status": "published",
     "order": 1,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "pub-access-justice-zim",
@@ -57,12 +57,12 @@
     "url": "https://doi.org/10.1590/2317-6172202433",
     "pdf_url": "https://www.scielo.br/j/rdgv/a/LQ5bhtNZCHkmBxHj3hdXsNb/?format=pdf&lang=en",
     "doi": "10.1590/2317-6172202433",
-    "image": "/images/access-to-justice.jpg",
-    "image_alt": "Courthouse columns in sunlight",
+    "image": "",
+    "image_alt": "",
     "home": false,
     "status": "published",
     "order": 2,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "pub-review-nat-2026",
@@ -133,63 +133,66 @@
     "kind": "publication",
     "type": "Policy brief",
     "title": "Enhancing Community-Level Air Quality Monitoring",
-    "authors": "Wesley Maraire and K.R. Chance",
+    "authors": "Wesley Maraire and Kerry Ryan Chance",
     "venue": "University of Bergen",
     "details": "",
     "year": 2025,
     "when": "",
     "city": "",
     "summary": "",
-    "url": "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published",
+    "url": "https://www.uib.no/sites/w3.uib.no/files/attachments/habitable_air_-_national_policy_makers_-_policy_brief_2025_web.pdf",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 6
+    "order": 6,
+    "rev": 1
   },
   {
     "id": "pub-brief-collab-2025",
     "kind": "publication",
     "type": "Policy brief",
     "title": "Advancing Cross-Disciplinary and Cross-Sector Collaboration on Air Pollution and Climate Change",
-    "authors": "Wesley Maraire and K.R. Chance",
+    "authors": "Wesley Maraire and Kerry Ryan Chance",
     "venue": "University of Bergen",
     "details": "",
     "year": 2025,
     "when": "",
     "city": "",
     "summary": "",
-    "url": "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published",
+    "url": "https://www.uib.no/sites/w3.uib.no/files/attachments/habitable_air_-_scientific_community_hlpf_2024_-_policy_brief_2025_web.pdf",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 7
+    "order": 7,
+    "rev": 1
   },
   {
     "id": "pub-brief-multilateral-2025",
     "kind": "publication",
     "type": "Policy brief",
     "title": "Strengthening Multilateral Cooperation in Air Quality Monitoring to Address Inequality and Climate Change",
-    "authors": "Wesley Maraire and K.R. Chance",
+    "authors": "Wesley Maraire and Kerry Ryan Chance",
     "venue": "University of Bergen",
     "details": "",
     "year": 2025,
     "when": "",
     "city": "",
     "summary": "",
-    "url": "https://www.uib.no/en/research/178963/policy-briefs-air-pollution-published",
+    "url": "https://www.uib.no/sites/w3.uib.no/files/attachments/habitable_air_-_un_agencies_eu_au_hlpf_2024_-_policy_brief_2025_web.pdf",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 8
+    "order": 8,
+    "rev": 1
   },
   {
     "id": "pub-wip-nat-2027",
@@ -309,14 +312,15 @@
     "when": "",
     "city": "",
     "summary": "",
-    "url": "",
+    "url": "https://gripinequality.org/climate-inequality-the-stark-realities-and-the-road-to-equitable-solutions/",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 14
+    "order": 14,
+    "rev": 1
   },
   {
     "id": "pub-grip-corporate-2024",
@@ -330,35 +334,37 @@
     "when": "",
     "city": "",
     "summary": "",
-    "url": "",
+    "url": "https://gripinequality.org/the-corporate-grip-on-inequality-a-call-for-public-action/",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 15
+    "order": 15,
+    "rev": 1
   },
   {
     "id": "pub-grip-climate-finance-2024",
     "kind": "publication",
     "type": "Public writing",
     "title": "What could be equitable climate finance?",
-    "authors": "Y. Robiou du Pont and Wesley Maraire",
+    "authors": "Yann Robiou du Pont and Wesley Maraire",
     "venue": "Global Research Programme on Inequality",
     "details": "",
     "year": 2024,
     "when": "",
     "city": "",
     "summary": "",
-    "url": "",
+    "url": "https://gripinequality.org/what-could-be-equitable-climate-finance/",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 16
+    "order": 16,
+    "rev": 1
   },
   {
     "id": "pub-grip-taxation-2023",
@@ -372,14 +378,15 @@
     "when": "",
     "city": "",
     "summary": "",
-    "url": "",
+    "url": "https://gripinequality.org/tackling-inequality-through-taxation-of-the-wealthy-a-call-to-action-reflecting-on-the-oxfam-report-survival-of-the-richest/",
     "pdf_url": "",
     "doi": "",
     "image": "",
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 17
+    "order": 17,
+    "rev": 1
   },
   {
     "id": "pub-ecommerce-hurdles",
@@ -407,7 +414,7 @@
     "id": "talk-eelf-2026",
     "kind": "talk",
     "type": "Conference talk",
-    "title": "Definitions as jurisdictional devices in EU/EEA Carbon Capture and Storage",
+    "title": "Definitions as Jurisdictional Devices in EU/EEA Carbon Capture and Storage Law",
     "authors": "Wesley Maraire",
     "venue": "13th European Environmental Law Forum (EELF) Conference",
     "details": "",
@@ -422,7 +429,8 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 19
+    "order": 19,
+    "rev": 1
   },
   {
     "id": "talk-gnts-voss-2026",
@@ -434,7 +442,7 @@
     "details": "",
     "year": 2026,
     "when": "August 2026",
-    "city": "Voss, Norway",
+    "city": "Voss",
     "summary": "",
     "url": "",
     "pdf_url": "",
@@ -443,7 +451,8 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 20
+    "order": 20,
+    "rev": 1
   },
   {
     "id": "talk-slsa-2026",
@@ -485,7 +494,9 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 22
+    "order": 22,
+    "recording_url": "https://pathways.futureearth.org/?p=425",
+    "rev": 1
   },
   {
     "id": "talk-lsa-2025",
@@ -496,7 +507,7 @@
     "venue": "Law and Society Association Annual Meeting",
     "details": "",
     "year": 2025,
-    "when": "22–25 May 2025",
+    "when": "May 2025",
     "city": "Chicago",
     "summary": "",
     "url": "https://nva.sikt.no/registration/0198cc90c17e-0e270ba2-e127-491e-9730-7d167372c35e",
@@ -507,7 +518,7 @@
     "home": false,
     "status": "published",
     "order": 23,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-aaa-2025",
@@ -539,7 +550,7 @@
     "venue": "Nobel Peace Center, hosted by the Department of Criminology and Sociology of Law, University of Oslo",
     "details": "",
     "year": 2024,
-    "when": "11 Nov 2024",
+    "when": "November 2024",
     "city": "Oslo",
     "summary": "A panel on whether African epistemologies exist and how they can shape criminology and sociology of law research, with a critical look at law, crime and harm.",
     "url": "https://nva.sikt.no/registration/0198cc4ab09b-a8002572-b80b-4d06-bc1d-d96ea80a0019",
@@ -550,7 +561,7 @@
     "home": false,
     "status": "published",
     "order": 25,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-saih-decolonisation",
@@ -561,7 +572,7 @@
     "venue": "SAIH Bergen. Panel with Anwesha Dutta and David Gabriel Hebert",
     "details": "",
     "year": 2024,
-    "when": "29 Jan 2024",
+    "when": "January 2024",
     "city": "Bergen",
     "summary": "",
     "url": "https://nva.sikt.no/registration/0198cc444c57-a59c436e-3d6c-4c80-b5ea-cbaca347ec2f",
@@ -572,7 +583,7 @@
     "home": false,
     "status": "published",
     "order": 26,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-livability-bergen",
@@ -583,7 +594,7 @@
     "venue": "Graduate and Early Career Scholar Symposium",
     "details": "",
     "year": 2025,
-    "when": "20 May 2025",
+    "when": "May 2025",
     "city": "Bergen",
     "summary": "Introduces the Livability Justice Framework: shifting the burden of proof onto polluters and putting communities living next to industrial sites at the centre of enforcement and policy.",
     "url": "https://nva.sikt.no/registration/0198cc90e3f0-368e7a26-2771-4d09-9f86-638384cee36f",
@@ -594,7 +605,7 @@
     "home": false,
     "status": "draft",
     "order": 27,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-lsa-2024",
@@ -605,7 +616,7 @@
     "venue": "Law and Society Association Annual Conference",
     "details": "",
     "year": 2024,
-    "when": "6–9 Jun 2024",
+    "when": "June 2024",
     "city": "Denver, Colorado",
     "summary": "",
     "url": "https://nva.sikt.no/registration/0198cc810952-4d39abf2-3788-4723-b94b-e4a9749387ea",
@@ -616,7 +627,7 @@
     "home": false,
     "status": "draft",
     "order": 28,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-lsa-2023",
@@ -627,7 +638,7 @@
     "venue": "Law and Society Association Annual Conference",
     "details": "",
     "year": 2023,
-    "when": "1–4 Jun 2023",
+    "when": "June 2023",
     "city": "Puerto Rico",
     "summary": "",
     "url": "https://nva.sikt.no/registration/0198cc837f2d-e02559c9-6e0c-48ed-a248-aa3ad4503d3f",
@@ -638,7 +649,7 @@
     "home": false,
     "status": "draft",
     "order": 29,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-sdg-bergen-2023",
@@ -649,7 +660,7 @@
     "venue": "Day Zero – SDG Bergen 2023",
     "details": "",
     "year": 2023,
-    "when": "8 Feb 2023",
+    "when": "February 2023",
     "city": "Bergen",
     "summary": "A discussion on decolonising knowledge as a precondition for the SDGs: what universities and disciplines need to change, and how knowledge from the Global South can feed new sustainable solutions.",
     "url": "https://nva.sikt.no/registration/0198cc47dc24-0b58d136-a1e6-4028-b905-4678f1a958b9",
@@ -660,7 +671,7 @@
     "home": false,
     "status": "draft",
     "order": 30,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-knowledge-regimes",
@@ -671,7 +682,7 @@
     "venue": "Centre on Law and Social Transformation",
     "details": "Annual Lecture with Sylvia Tamale",
     "year": 2022,
-    "when": "24 Aug 2022",
+    "when": "August 2022",
     "city": "Bergen",
     "summary": "",
     "url": "https://nva.sikt.no/registration/0198cc4abfe0-05299e24-80b9-4445-9a25-e82dc812fea6",
@@ -682,7 +693,7 @@
     "home": false,
     "status": "draft",
     "order": 31,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "talk-asaa-2022",
@@ -693,7 +704,7 @@
     "venue": "African Studies Association of Africa (ASAA) Conference",
     "details": "",
     "year": 2022,
-    "when": "11–16 Apr 2022",
+    "when": "April 2022",
     "city": "South Africa",
     "summary": "",
     "url": "https://2022conference.as-aa.org/programme/day-3/",
@@ -704,14 +715,35 @@
     "home": false,
     "status": "draft",
     "order": 32,
-    "rev": 1
+    "rev": 2
+  },
+  {
+    "id": "teach-ucph-supervision-2027",
+    "kind": "teaching",
+    "type": "Supervision",
+    "title": "Supervision of a Master's student",
+    "authors": "",
+    "venue": "Faculty of Law, University of Copenhagen",
+    "details": "",
+    "year": 2027,
+    "when": "Spring 2027",
+    "city": "",
+    "summary": "",
+    "url": "",
+    "pdf_url": "",
+    "doi": "",
+    "image": "",
+    "image_alt": "",
+    "home": false,
+    "status": "published",
+    "order": 0
   },
   {
     "id": "teach-ucph-geoengineering-2026",
     "kind": "teaching",
     "type": "Guest lecture",
     "title": "Climate Change & the Law (Regulating Geoengineering)",
-    "authors": "Wesley Maraire",
+    "authors": "",
     "venue": "University of Copenhagen",
     "details": "",
     "year": 2026,
@@ -725,35 +757,20 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 33
+    "order": 33,
+    "rev": 1
   },
   {
     "id": "teach-uped-2025",
-    "kind": "teaching",
-    "type": "Course",
-    "title": "University pedagogy programme (UPED)",
-    "authors": "Wesley Maraire",
-    "venue": "University of Bergen",
-    "details": "",
-    "year": 2026,
-    "when": "2025–2026",
-    "city": "",
-    "summary": "",
-    "url": "",
-    "pdf_url": "",
-    "doi": "",
-    "image": "",
-    "image_alt": "",
-    "home": false,
-    "status": "published",
-    "order": 34
+    "removed": true,
+    "rev": 1
   },
   {
     "id": "teach-tilburg-2024",
     "kind": "teaching",
     "type": "Guest lecture",
     "title": "Comparative Political Institutions",
-    "authors": "Wesley Maraire",
+    "authors": "",
     "venue": "Tilburg University",
     "details": "",
     "year": 2024,
@@ -768,14 +785,14 @@
     "home": false,
     "status": "published",
     "order": 35,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "teach-cet201-2023",
     "kind": "teaching",
     "type": "Guest lecture",
     "title": "Inequality and Innovation (CET201 Sustainable Innovation)",
-    "authors": "Wesley Maraire",
+    "authors": "",
     "venue": "University of Bergen",
     "details": "",
     "year": 2023,
@@ -790,14 +807,14 @@
     "home": false,
     "status": "published",
     "order": 36,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "teach-uct-2012",
     "kind": "teaching",
     "type": "Teaching assistant",
-    "title": "Teaching assistant, and then guest lecturer",
-    "authors": "Wesley Maraire",
+    "title": "Teaching assistant, guest lecturer and bridging-course developer for first-generation students",
+    "authors": "",
     "venue": "University of Cape Town",
     "details": "",
     "year": 2015,
@@ -811,14 +828,15 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 37
+    "order": 37,
+    "rev": 2
   },
   {
     "id": "teach-global-school-2021",
     "kind": "teaching",
     "type": "Seminar",
     "title": "Global School Film & Reflections: Governance",
-    "authors": "Wesley Maraire",
+    "authors": "",
     "venue": "Bergen School of Global Studies",
     "details": "",
     "year": 2021,
@@ -833,39 +851,23 @@
     "home": false,
     "status": "draft",
     "order": 38,
-    "rev": 1
+    "rev": 2
   },
   {
     "id": "ws-eelf-2026-paper",
-    "kind": "workshop",
-    "type": "Paper",
-    "title": "Definitions as Jurisdictional Devices in EU/EEA Carbon Capture and Storage Law",
-    "authors": "Wesley Maraire",
-    "venue": "13th EELF Conference 2026: Climate Change Mitigation and EU Law",
-    "details": "Panel: National Approaches to Climate Actions",
-    "year": 2026,
-    "when": "27 Aug 2026",
-    "city": "Copenhagen",
-    "summary": "",
-    "url": "https://www.eelf.info/files/uploads/Conferences/EELF%202026%20Programme%200823.pdf",
-    "pdf_url": "",
-    "doi": "",
-    "image": "",
-    "image_alt": "",
-    "home": false,
-    "status": "published",
-    "order": 39
+    "removed": true,
+    "rev": 1
   },
   {
     "id": "ws-eelf-2026-chair",
-    "kind": "workshop",
+    "kind": "talk",
     "type": "Panel chair",
-    "title": "Renewable Energy Transitions (IV)",
+    "title": "Panel chair: Renewable Energy Transitions (IV)",
     "authors": "Wesley Maraire",
-    "venue": "13th EELF Conference 2026: Climate Change Mitigation and EU Law",
-    "details": "Parallel Session 4",
+    "venue": "13th European Environmental Law Forum (EELF) Conference",
+    "details": "",
     "year": 2026,
-    "when": "27 Aug 2026",
+    "when": "August 2026",
     "city": "Copenhagen",
     "summary": "",
     "url": "https://www.eelf.info/files/uploads/Conferences/EELF%202026%20Programme%200823.pdf",
@@ -875,39 +877,24 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 40
+    "order": 40,
+    "rev": 1
   },
   {
     "id": "ws-gnts-voss-2026",
-    "kind": "workshop",
-    "type": "Paper",
-    "title": "Carbon Capture & Storage and the Limits of Existing Regulation: Towards a new Governance Framework",
-    "authors": "Wesley Maraire",
-    "venue": "GNTS Workshop",
-    "details": "",
-    "year": 2026,
-    "when": "August 2026",
-    "city": "Voss, Norway",
-    "summary": "",
-    "url": "",
-    "pdf_url": "",
-    "doi": "",
-    "image": "",
-    "image_alt": "",
-    "home": false,
-    "status": "published",
-    "order": 41
+    "removed": true,
+    "rev": 1
   },
   {
     "id": "ws-unisoc-2026",
-    "kind": "workshop",
-    "type": "Paper",
+    "kind": "talk",
+    "type": "Workshop talk",
     "title": "Watching Norway Watch Itself: Sixty Years of Partnership Under Scrutiny",
     "authors": "Wesley Maraire",
     "venue": "Universities and Society at the End of Empire and Beyond (UniSoc)",
-    "details": "Panel 2: Universities and Knowledge Production: Epistemic “Winds of Change”",
+    "details": "",
     "year": 2026,
-    "when": "24 Jun 2026",
+    "when": "June 2026",
     "city": "Birmingham",
     "summary": "",
     "url": "https://www.birmingham.ac.uk/documents/college-artslaw/languages/events/2026/unisoc-19-06-26.pdf",
@@ -917,6 +904,7 @@
     "image_alt": "",
     "home": false,
     "status": "published",
-    "order": 42
+    "order": 42,
+    "rev": 1
   }
 ]

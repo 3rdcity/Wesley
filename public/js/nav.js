@@ -62,7 +62,7 @@
   }
   function collect(container, depth) {
     Array.prototype.forEach.call(container.children, function (child) {
-      if (/^(SCRIPT|STYLE|INPUT|NAV)$/.test(child.tagName) || child.hidden || child.classList.contains("bg-hero")) return;
+      if (/^(SCRIPT|STYLE|INPUT|NAV)$/.test(child.tagName) || child.hidden || child.classList.contains("wm-hero")) return;
       if (child.hasAttribute("data-wm-render")) { targets.push([child, 0]); return; }
       // A row of cards: stagger each card. A wrapper: look one level inside.
       if (isGrid(child) && child.children.length <= 8) {
@@ -76,7 +76,7 @@
   }
   document.querySelectorAll("body section, body footer").forEach(function (s) {
     if (s.parentElement && s.parentElement.closest("section, footer")) return; // only top-level blocks
-    if (s.hidden || s.querySelector(".bg-hero")) { if (!s.hidden) collect(s, 1); return; }
+    if (s.hidden || s.querySelector(".wm-hero")) { if (!s.hidden) collect(s, 1); return; }
     collect(s, 0);
   });
 
@@ -106,12 +106,12 @@
   });
 
   // ---- hero: extra zoom while scrolling past it ----
-  var hero = document.querySelector(".bg-hero");
+  var hero = document.querySelector(".wm-hero-photo");
   if (!hero) return;
   var ticking = false;
   function update() {
     ticking = false;
-    var r = hero.getBoundingClientRect();
+    var r = hero.parentNode.getBoundingClientRect();
     var progress = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height)));
     hero.style.setProperty("--wm-hero-scroll", (1 + progress * 0.12).toFixed(4));
   }
@@ -123,7 +123,9 @@
  * third-party player (and its cookies) only loads when someone presses it. */
 (function () {
   "use strict";
-  document.querySelectorAll("[data-wm-embed]").forEach(function (box) {
+  // site.js calls window.wmEmbeds(root) after it draws content from the admin.
+  function setup(root) { (root || document).querySelectorAll("[data-wm-embed]:not([data-wm-ready])").forEach(function (box) {
+    box.setAttribute("data-wm-ready", "");
     var src = box.getAttribute("data-wm-embed");
     var title = box.getAttribute("data-wm-embed-title") || "Player";
     var height = box.getAttribute("data-wm-embed-height") || "352";
@@ -155,5 +157,7 @@
       box.appendChild(f);
       f.focus();
     });
-  });
+  }); }
+  window.wmEmbeds = setup;
+  setup(document);
 })();

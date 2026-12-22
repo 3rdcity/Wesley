@@ -10,7 +10,7 @@ export const KINDS = ["publication", "talk", "teaching", "workshop"];
 // Suggested labels per kind. The admin offers these, but any short label is allowed.
 export const WORK_TYPES = {
   publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "PhD thesis", "Master's dissertation", "Media article", "Op-ed", "Blog post"],
-  talk: ["Talk", "Conference talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
+  talk: ["Talk", "Conference talk", "Workshop talk", "Panel chair", "Keynote", "Panel", "Webinar", "Public lecture", "Podcast", "Interview"],
   teaching: ["Course", "Seminar", "Guest lecture", "Supervision"],
   workshop: ["Paper", "Panel chair", "Discussant", "Keynote", "Organiser"],
 };
@@ -125,6 +125,7 @@ export const SCHEMAS = {
         city: str(input.city, 80, "City"),
         summary: str(input.summary, 2000, "Summary"),
         url: safeHref(input.url, "Main link"),
+        recording_url: safeHref(input.recording_url, "Recording link"),
         pdf_url: safeHref(input.pdf_url, "PDF link"),
         doi: cleanDoi(input.doi),
         image: image(input.image, "Image"),
@@ -177,6 +178,7 @@ export const SCHEMAS = {
       const link_url = safeHref(input.link_url, "Button link");
       return {
         title,
+        teaser: str(input.teaser, 200, "One-line summary"),
         summary: str(input.summary, 1500, "Summary"),
         tags: list(input.tags, 8, 50, "Tags"),
         image: image(input.image, "Image"),
@@ -211,7 +213,7 @@ export function cleanSeo(input) {
   if (!input || typeof input !== "object") throw new HttpError(400, "SEO settings must be an object.");
   const siteUrl = str(input.site_url, 200, "Site address").replace(/\/+$/, "");
   if (siteUrl && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/i.test(siteUrl)) {
-    throw new HttpError(400, "Site address should look like https://wesleymaraire.com (no path).");
+    throw new HttpError(400, "Site address should look like https://wmaraire.com (no path).");
   }
   const token = (v, field) => {
     let t = str(v, 200, field);

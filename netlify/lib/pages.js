@@ -14,7 +14,7 @@
 // page before it is served. Keep this file free of imports: it runs in Deno
 // (edge) and Node (functions, tests).
 
-const LINK_STYLE = "color: #8a6a3e; border-bottom: 1px solid currentColor";
+const LINK_STYLE = "color: #7f6136; border-bottom: 1px solid currentColor";
 
 const RICH_HINT = "Plain text. *Italics* with stars, links as [words](https://…).";
 const PARAS_HINT = "Leave an empty line between paragraphs. *Italics* with stars, links as [words](https://…).";
@@ -30,20 +30,16 @@ export const PAGES = [
         { key: "hero_subtitle", label: "Line under it", type: "text", long: true, max: 300, hint: "Each line here is a line on the page." },
         { key: "hero_button", label: "Button text", type: "text", max: 40 },
         { key: "hero_button_url", label: "Button link", type: "url" },
-        { key: "hero_image", label: "Background photo", type: "image", hint: "Wide landscape photos work best. A dark shade is laid over it so the text stays readable." },
-        { key: "hero_image_alt", label: "Photo description", type: "text", max: 200 },
+        { key: "portrait", label: "Portrait", type: "image", hint: "Shown beside your name. Upright photos work best." },
+        { key: "portrait_alt", label: "Portrait description", type: "text", max: 200 },
       ] },
       { title: "About Wesley", fields: [
-        { key: "about_lead", label: "Opening sentence (large)", type: "rich", max: 600, hl: "color: #8a6a3e", hint: RICH_HINT + " ==Words between double equals== show in the gold colour." },
+        { key: "about_lead", label: "Opening sentence (large)", type: "rich", max: 600, hl: "color: #7f6136", hint: RICH_HINT + " ==Words between double equals== show in the gold colour." },
         { key: "about_body", label: "Paragraphs under it", type: "paras", max: 4000, hint: PARAS_HINT },
       ] },
-      { title: "Three cards", fields: [
+      { title: "Two cards", fields: [
         { key: "card_project", label: "Dark card: text", type: "rich", max: 300, hl: "color: #8f887c", hint: "==Words between double equals== show in grey." },
         { key: "card_project_meta", label: "Dark card: small line", type: "text", max: 60 },
-        { key: "portrait", label: "Portrait", type: "image" },
-        { key: "portrait_alt", label: "Portrait description", type: "text", max: 200 },
-        { key: "portrait_name", label: "Name on the portrait", type: "text", max: 60 },
-        { key: "portrait_role", label: "Role on the portrait", type: "text", max: 60 },
         { key: "card_big", label: "White card: big word", type: "text", max: 20 },
         { key: "card_title", label: "White card: title", type: "text", max: 60 },
         { key: "card_text", label: "White card: text", type: "text", max: 200 },
@@ -53,7 +49,7 @@ export const PAGES = [
         ] },
       ] },
       { title: "Research areas", fields: [
-        { key: "research_text", label: "Text next to the research tiles", type: "text", long: true, max: 300, hint: "The tiles themselves are edited under Research. If this starts with “Four connected strands”, the number follows the strands list." },
+        { key: "research_text", label: "Text next to the research cards", type: "text", long: true, max: 300, hint: "The cards themselves (title and one-line summary) are edited under Research. If this starts with “Four connected strands”, the number follows the strands list." },
       ] },
       { title: "Current project", fields: [
         { key: "project_heading", label: "Heading", type: "text", max: 120 },
@@ -232,27 +228,18 @@ export const PAGES = [
     ],
   },
   {
-    key: "workshops", label: "Workshops intro", path: "/workshops",
-    sections: [
-      { title: "Top of the page", fields: [
-        { key: "title", label: "Page heading", type: "text", max: 60 },
-        { key: "intro", label: "Intro", type: "text", long: true, max: 400 },
-        { key: "list_heading", label: "List heading", type: "text", max: 80 },
-      ] },
-    ],
-  },
-  {
-    key: "contact", label: "Contact intro", path: "/contact",
+    key: "contact", label: "Contact", path: "/contact",
     sections: [
       { title: "Top of the page", fields: [
         { key: "title", label: "Page heading", type: "text", long: true, max: 60, hint: "Each line here is a line on the page." },
-        { key: "intro", label: "Intro", type: "text", long: true, max: 400 },
+        { key: "intro", label: "Intro", type: "text", long: true, max: 600 },
+        { key: "open_to", label: "“I am open to” list", type: "list", max_items: 12, add: "Add a line", hint: "The email line under the list is encoded against spam robots, so it's changed in the code, not here.", fields: [{ key: "text", label: "Line", type: "text", max: 200 }] },
       ] },
     ],
   },
 ];
 
-export const PAGE_FILES = { home: "index.html", about: "about.html", pluricarb: "pluricarb.html", research: "research.html", publications: "publications.html", workshops: "workshops.html", contact: "contact.html" };
+export const PAGE_FILES = { home: "index.html", about: "about.html", pluricarb: "pluricarb.html", research: "research.html", publications: "publications.html", contact: "contact.html" };
 
 export function pageDef(key) { return PAGES.find((p) => p.key === key) || null; }
 export function pageFields(page) { return page.sections.flatMap((s) => s.fields); }
@@ -276,7 +263,7 @@ function richHtml(v, hl) {
     return `<a href="${escAttr(href)}"${ext ? ' target="_blank" rel="noopener"' : ""} style="${LINK_STYLE}">${label}</a>`;
   });
   s = s.replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
-  s = s.replace(/==([^=\n]+)==/g, `<span style="${hl || "color: #8a6a3e"}">$1</span>`);
+  s = s.replace(/==([^=\n]+)==/g, `<span style="${hl || "color: #7f6136"}">$1</span>`);
   return s.replace(/\n/g, "<br>");
 }
 

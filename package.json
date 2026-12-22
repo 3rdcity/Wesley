@@ -2,7 +2,7 @@
   "name": "wesley-maraire-site",
   "private": true,
   "type": "module",
-  "description": "wesleymaraire.com with an admin panel for publications and news articles (Netlify Functions + Netlify Blobs)",
+  "description": "wmaraire.com with an admin panel for publications and news articles (Netlify Functions + Netlify Blobs)",
   "scripts": {
     "dev": "netlify dev",
     "test": "node --test tests/*.test.mjs",

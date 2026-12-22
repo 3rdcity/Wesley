@@ -8,7 +8,7 @@ const pub = SCHEMAS.publications.clean;
 const art = SCHEMAS.articles.clean;
 
 test("seed content passes validation", () => {
-  pubs.forEach((p) => pub(p));
+  pubs.filter((p) => !p.removed).forEach((p) => pub(p));
   articles.forEach((a) => art(a));
 });
 

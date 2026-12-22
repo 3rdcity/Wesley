@@ -8,8 +8,9 @@
 //   GET    /api/admin/seo   PUT /api/admin/seo   site-wide SEO settings
 //   GET    /api/admin/pages  PUT /api/admin/pages/:page   editable page text (lib/pages.js)
 //   GET    /api/admin/doi?doi=10.xxxx/yyyy     look up a DOI on Crossref to prefill a publication
+//   GET    /api/admin/backup                   download all content as one JSON file (see HANDOVER.md)
 import {
-  handle, json, error, readJsonBody, requireAdmin, readDoc, writeDoc,
+  handle, json, error, readJsonBody, requireAdmin, readDoc, writeDoc, mediaStore,
   purgePublicCache, newId, COLLECTIONS, HttpError,
 } from "../lib/core.mjs";
 import { SCHEMAS, cleanDoi, cleanSeo, cleanPage } from "../lib/schema.mjs";
@@ -159,9 +160,9 @@ export default handle(async (req, context) => {
       .map(({ id, title, status, collection, kind, updated_at }) => ({ id, title, status, collection, kind, updated_at }));
     return json({
       publications: byKind("publication"),
-      talks: byKind("talk"),
+      talks: count(publications.filter((x) => x.kind === "talk" || x.kind === "workshop")),
       teaching: byKind("teaching"),
-      workshops: byKind("workshop"),
+      workshops: { total: 0, published: 0 }, // folded into talks
       articles: count(articles),
       strands: count(strands),
       communities: count(communities),
@@ -195,6 +196,28 @@ export default handle(async (req, context) => {
   }
 
   if (collection === "doi" && req.method === "GET" && !id) return lookupDoi(req);
+
+  // A full copy of the content (text, settings, page text) plus the list of
+  // uploaded files. Uploaded files themselves are listed by address, not embedded.
+  if (collection === "backup" && req.method === "GET" && !id) {
+    const names = [...COLLECTIONS, "seo", "pages"];
+    const docs = await Promise.all(names.map((n) => readDoc(n)));
+    const { blobs } = await mediaStore().list();
+    const body = {
+      format: "wm-backup-1",
+      exported_at: new Date().toISOString(),
+      content: Object.fromEntries(names.map((n, i) => [n, docs[i]])),
+      media: blobs.map((b) => ({ key: b.key, url: `/media/${b.key}` })),
+    };
+    const day = body.exported_at.slice(0, 10);
+    return new Response(JSON.stringify(body, null, 2), {
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Disposition": `attachment; filename="wmaraire-backup-${day}.json"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  }
   if (COLLECTIONS.includes(collection)) return handleCollection(req, collection, id);
   return error(404, "Not found.");
 });

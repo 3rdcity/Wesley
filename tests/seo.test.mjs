@@ -18,10 +18,10 @@ test("paths map to settings pages", () => {
 test("page titles, descriptions and canonical use the main domain", () => {
   const m = buildMeta({ kind: "page", pageKey: "about", seo: {}, requestUrl: URL_("/about.html") });
   assert.equal(m.title, "Wesley Maraire — About");
-  assert.equal(m.canonical, "https://wesleymaraire.com/about");
-  assert.match(m.image, /^https:\/\/wesleymaraire\.com\/images\/wesley-portrait\.jpg$/);
+  assert.equal(m.canonical, "https://wmaraire.com/about");
+  assert.match(m.image, /^https:\/\/wmaraire\.com\/images\/wesley-portrait\.jpg$/);
   const home = buildMeta({ kind: "page", pageKey: "home", seo: {}, requestUrl: URL_("/index.html") });
-  assert.equal(home.canonical, "https://wesleymaraire.com/");
+  assert.equal(home.canonical, "https://wmaraire.com/");
   assert.equal(home.description, DEFAULT_SEO.default_description);
   assert.ok(home.jsonld.some((j) => j["@type"] === "ProfilePage" && j.mainEntity.name === "Wesley Maraire"));
 });
@@ -83,21 +83,23 @@ test("JSON-LD can't break out of its script tag", () => {
 
 test("sitemap and robots follow the settings", () => {
   const xml = sitemapXml({ seo: {}, articles: [], newsEnabled: false, requestUrl: URL_("/sitemap.xml") });
-  assert.match(xml, /<loc>https:\/\/wesleymaraire\.com\/publications<\/loc>/);
+  assert.match(xml, /<loc>https:\/\/wmaraire\.com\/publications<\/loc>/);
   assert.doesNotMatch(xml, /\/news/);
+  assert.doesNotMatch(xml, /workshops/);
+  assert.match(xml, /<loc>https:\/\/wmaraire\.com\/privacy<\/loc>/);
   const withNews = sitemapXml({ seo: {}, articles: [{ slug: "a", status: "published", date: "2026-01-02" }, { slug: "b", status: "draft" }], newsEnabled: true, requestUrl: URL_("/") });
   assert.match(withNews, /news\/a<\/loc><lastmod>2026-01-02/);
   assert.doesNotMatch(withNews, /news\/b/);
   const hidden = sitemapXml({ seo: { pages: { contact: { noindex: true } } }, articles: [], requestUrl: URL_("/") });
   assert.doesNotMatch(hidden, /contact/);
-  assert.match(robotsTxt({ seo: {}, requestUrl: URL_("/") }), /Sitemap: https:\/\/wesleymaraire\.com\/sitemap\.xml/);
+  assert.match(robotsTxt({ seo: {}, requestUrl: URL_("/") }), /Sitemap: https:\/\/wmaraire\.com\/sitemap\.xml/);
   assert.equal(robotsTxt({ seo: { discourage_indexing: true }, requestUrl: URL_("/") }), "User-agent: *\nDisallow: /\n");
 });
 
 test("cleanSeo validates and accepts pasted verification tags", () => {
   const s = cleanSeo({ ...mergeSeo({}), google_verification: '<meta name="google-site-verification" content="abc_123-XYZ" />' });
   assert.equal(s.google_verification, "abc_123-XYZ");
-  assert.throws(() => cleanSeo({ ...mergeSeo({}), site_url: "wesleymaraire.com" }), /Site address/);
+  assert.throws(() => cleanSeo({ ...mergeSeo({}), site_url: "wmaraire.com" }), /Site address/);
   assert.throws(() => cleanSeo({ ...mergeSeo({}), profiles: { orcid_url: "http://orcid.org/x" } }), /must start with https/);
   assert.throws(() => cleanSeo({ ...mergeSeo({}), profiles: { orcid_url: "javascript:alert(1)" } }), /must start with/);
   assert.deepEqual(cleanSeo({ ...mergeSeo({}), person: { topics: "A\nB" } }).person.topics, ["A", "B"]);
@@ -114,4 +116,11 @@ test("stored values that still equal an old default pick up the new default", ()
   assert.equal(merged.pages.about.description, "My own words");
   assert.equal(merged.profiles.orcid_url, "https://orcid.org/0000-0002-0561-5886");
   assert.equal(merged.profiles.scholar_url, "");
+});
+
+test("a stored copy of the old domain or hero image falls back to the new defaults", () => {
+  const m = mergeSeo({ site_url: "https://wesleymaraire.com", default_image: "/images/hero.jpg" });
+  assert.equal(m.site_url, "https://wmaraire.com");
+  assert.equal(m.default_image, "/images/share-portrait.jpg");
+  assert.equal(pageKeyForPath("/workshops"), null);
 });

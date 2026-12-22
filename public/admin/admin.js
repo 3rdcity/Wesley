@@ -1,4 +1,4 @@
-/* Admin panel for wesleymaraire.com. Vanilla JS, no build step.
+/* Admin panel for wmaraire.com. Vanilla JS, no build step.
  * Talks to /api/admin/*, /api/upload and /api/auth/* (Netlify Functions). */
 (function () {
   "use strict";
@@ -104,16 +104,16 @@
     { id: "publication", label: "Publication", plural: "Publications" },
     { id: "talk", label: "Talk", plural: "Talks" },
     { id: "teaching", label: "Teaching", plural: "Teaching" },
-    { id: "workshop", label: "Workshop", plural: "Workshops" },
   ];
+  // Workshops were folded into talks (Dec 2026). Old "workshop" items open as talks.
   var WORK_TYPES = {
     publication: ["Journal article", "Book", "Book chapter", "Policy brief", "Report", "Working paper", "PhD thesis", "Master's dissertation", "Media article", "Op-ed", "Blog post"],
-    talk: ["Talk", "Conference talk", "Keynote", "Panel", "Workshop", "Podcast", "Interview"],
+    talk: ["Talk", "Conference talk", "Workshop talk", "Panel chair", "Keynote", "Panel", "Webinar", "Public lecture", "Podcast", "Interview"],
     teaching: ["Course", "Seminar", "Guest lecture", "Supervision"],
     workshop: ["Paper", "Panel chair", "Discussant", "Keynote", "Organiser"],
   };
   var CATEGORIES = ["Announcement", "Media", "Event"];
-  var BUNDLED = ["hero.jpg", "wesley-portrait.jpg", "legal.jpg", "access-to-justice.jpg", "climate.jpg", "north-sea.jpg", "natural-resources.jpg"]
+  var BUNDLED = ["wesley-portrait.jpg", "share-portrait.jpg", "north-sea.jpg"]
     .map(function (f) { return "/images/" + f; });
 
   // ---------- state & routing ----------
@@ -150,7 +150,6 @@
   var SECTIONS = [
     { id: "", label: "Dashboard", icon: "home" },
     { id: "publications", label: "Publications & talks", icon: "pubs", count: "work" },
-    { id: "workshops", label: "Workshops", icon: "mic", count: "workshops" },
     { id: "research", label: "Research", icon: "layers", count: "strands" },
     { id: "pages", label: "Page text", icon: "file" },
     { id: "articles", label: "News articles", icon: "news", count: "articles" },
@@ -198,7 +197,7 @@
     var section = parts[0], id = parts[1];
     onDirty = null;
     if (section === "publications") return id ? editPublication(id, parts[2]) : listPublications(parts[2] || "all");
-    if (section === "workshops") return id ? editPublication(id, "workshop", true) : listPublications("workshop", true);
+    if (section === "workshops") { location.replace(id ? "#/publications/" + id : "#/publications//talk"); return; }
     if (section === "research") {
       if (id === "strand") return editStrand(parts[2]);
       if (id === "community") return editCommunity(parts[2]);
@@ -212,7 +211,7 @@
 
   function refreshCounts() {
     return api("GET", "/api/admin/summary").then(function (s) {
-      state.counts = { work: s.publications.total + s.talks.total + s.teaching.total, workshops: s.workshops.total,
+      state.counts = { work: s.publications.total + s.talks.total + s.teaching.total + s.workshops.total,
         strands: s.strands.total, articles: s.articles.total };
       return s;
     });
@@ -467,7 +466,6 @@
         stat(s.publications.total, "Publications", pub(s.publications), "#/publications//publication"),
         stat(s.talks.total, "Talks & events", pub(s.talks), "#/publications//talk"),
         stat(s.teaching.total, "Teaching", pub(s.teaching), "#/publications//teaching"),
-        stat(s.workshops.total, "Workshops", pub(s.workshops), "#/workshops"),
         stat(s.strands.total, "Research strands", pub(s.strands), "#/research"),
         stat(s.articles.total, "News articles", pub(s.articles), "#/articles")));
       var recent = h("div", { class: "recent" });
@@ -476,9 +474,9 @@
         var href = r.collection === "articles" ? "#/articles/" + r.id
           : r.collection === "strands" ? "#/research/strand/" + r.id
           : r.collection === "communities" ? "#/research/community/" + r.id
-          : (r.kind === "workshop" ? "#/workshops/" : "#/publications/") + r.id;
+          : "#/publications/" + r.id;
         var label = r.collection === "articles" ? "News" : r.collection === "strands" ? "Research"
-          : r.collection === "communities" ? "Community" : (KINDS.filter(function (k) { return k.id === r.kind; })[0] || KINDS[0]).label;
+          : r.collection === "communities" ? "Community" : (KINDS.filter(function (k) { return k.id === (r.kind === "workshop" ? "talk" : r.kind); })[0] || KINDS[0]).label;
         recent.appendChild(h("a", { href: href },
           h("span", { class: "pill accent" }, label), h("span", { class: "t" }, r.title),
           h("span", { class: "pill " + r.status }, r.status === "published" ? "Live" : "Draft"),
@@ -489,10 +487,12 @@
         h("a", { class: "btn secondary", href: "#/publications/new/publication" }, "Publication"),
         h("a", { class: "btn secondary", href: "#/publications/new/talk" }, "Talk or event"),
         h("a", { class: "btn secondary", href: "#/publications/new/teaching" }, "Teaching"),
-        h("a", { class: "btn secondary", href: "#/workshops/new" }, "Workshop"),
         h("a", { class: "btn secondary", href: "#/research/strand/new" }, "Research strand"),
         h("a", { class: "btn secondary", href: "#/pages" }, "Edit page text"),
         h("a", { class: "btn secondary", href: "#/articles/new" }, "News article"))));
+      m.appendChild(h("div", { class: "panel" }, h("h2", null, "Backup"),
+        h("p", { class: "hint", style: "margin:0 0 14px" }, "Download everything you've entered here (publications, talks, research, page text, SEO settings) as one file. Keep a copy somewhere safe now and then, and before big changes. Uploaded photos are listed in it by address."),
+        h("a", { class: "btn secondary", href: "/api/admin/backup", download: "" }, "Download a backup")));
     }).catch(function (e) { loadError(main, e); });
   }
 
@@ -529,7 +529,7 @@
     var main = shell(wsMode ? "workshops" : "publications");
     var base = wsMode ? "#/workshops" : "#/publications";
     var kinds = KINDS.filter(function (k) { return wsMode ? k.id === "workshop" : k.id !== "workshop"; });
-    if (!wsMode && filter === "workshop") { location.replace("#/workshops"); return; }
+    if (filter === "workshop") filter = "talk";
     var newKind = filter === "all" ? "publication" : filter;
     function newHref() { return wsMode ? "#/workshops/new" : "#/publications/new/" + newKind; }
     main.appendChild(pageHead(wsMode ? "Workshops" : "Publications & talks", wsMode ? "Events" : "Work", [
@@ -542,12 +542,12 @@
     main.appendChild(list);
     main.appendChild(h("p", { class: "hint", style: "margin-top:14px" }, wsMode
       ? "These appear on the Workshops page, newest year first. Use the arrows to change the order within a year. The same entries feed the site's search data, so a short description helps."
-      : "The site lists everything newest year first. Use the arrows to change the order of items from the same year. Workshops have their own page in the menu."));
+      : "The site lists everything newest year first. Use the arrows to change the order of items from the same year. Workshop papers and panels you chaired go under Talks."));
 
     function paintTabs() {
       clear(tabs);
       [{ id: "all", plural: "All" }].concat(kinds).forEach(function (k) {
-        var n = items.filter(function (x) { return x.kind !== "workshop" && (k.id === "all" || x.kind === k.id); }).length;
+        var n = items.filter(function (x) { return k.id === "all" || (x.kind === "workshop" ? "talk" : x.kind) === k.id; }).length;
         tabs.appendChild(h("button", { type: "button", class: "tab", "aria-pressed": String(filter === k.id), onclick: function () {
           filter = k.id; history.replaceState(null, "", "#/publications//" + k.id); lastHash = location.hash; paintTabs(); paint();
         } }, k.plural, h("span", { class: "c" }, n)));
@@ -564,8 +564,8 @@
 
     function paint() {
       var sorted = sortWork(items).filter(function (x) {
-        if (filter !== "all" && x.kind !== filter) return false;
-        if (filter === "all" && x.kind === "workshop") return false;
+        var kind = x.kind === "workshop" ? "talk" : x.kind;
+        if (filter !== "all" && kind !== filter) return false;
         return !q || [x.title, x.venue, x.authors, x.type, String(x.year)].join(" ").toLowerCase().indexOf(q) !== -1;
       });
       clear(list);
@@ -610,6 +610,7 @@
 
     load.then(function (r) {
       var m = r.item;
+      if (m.kind === "workshop") m.kind = "talk"; // saved as a talk from now on
       if (!m.type) m.type = WORK_TYPES[m.kind][0];
       var kindLabel = function () { return (KINDS.filter(function (k) { return k.id === m.kind; })[0] || KINDS[0]).label; };
 
@@ -709,7 +710,8 @@
             !isPub ? text(m, "when", isEvent ? "Date" : "Term", { max: 60, placeholder: isEvent ? "12 May 2026" : "Spring 2026", hint: "Shown instead of the year, if you fill it in." }) : null,
             area(m, "summary", isPub ? "Abstract or short summary" : "Short description", { rows: 5, count: 600, max: 2000, hint: "A few plain sentences. Shown under the title." }))),
           h("div", { class: "card" }, h("h2", null, "Links"), h("p", { class: "sub" }, "Where people can read or watch it."), h("div", { class: "stack" },
-            text(m, "url", isPub ? "Link to the article" : isWs ? "Link to the programme or event page" : "Link (event page, recording, course page)", { max: 500, placeholder: "https://" }),
+            text(m, "url", isPub ? "Link to the article" : isWs ? "Link to the programme or event page" : "Link (event page, programme, course page)", { max: 500, placeholder: "https://" }),
+            isTalk ? text(m, "recording_url", "Recording", { max: 500, placeholder: "https://", hint: "Optional. Shown as “Watch the recording”. A YouTube link also gets a player that loads only when someone clicks it." }) : null,
             isPub ? text(m, "pdf_url", "Open-access PDF", { max: 500, placeholder: "https://", hint: "Optional. Shown as a separate “PDF” link." }) : null,
             isPub ? text(m, "doi", "DOI", { max: 200, placeholder: "10.xxxx/xxxxx" }) : null)),
           isWs ? null : h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, isTalk ? "An event photo. Talks without one show as text only." : "Optional. Not shown on the public pages at the moment."),
@@ -814,7 +816,7 @@
   function editStrand(id) {
     var isNew = !id || id === "new";
     var main = shell("research");
-    var load = isNew ? Promise.resolve({ item: { title: "", summary: "", tags: [], image: "", image_alt: "", related_label: "Related publications",
+    var load = isNew ? Promise.resolve({ item: { title: "", teaser: "", summary: "", tags: [], image: "", image_alt: "", related_label: "Related publications",
       related: [], link_url: "", link_label: "", status: "draft" } }) : api("GET", "/api/admin/strands/" + id);
     load.then(function (r) {
       var m = r.item;
@@ -890,10 +892,11 @@
 
       var form = h("div", { class: "stack" },
         h("div", { class: "card" }, h("div", { class: "stack" },
-          text(m, "title", "Title", { big: true, required: true, max: 160, hint: "Also used on the homepage tile and the buttons at the top of the Research page." }),
+          text(m, "title", "Title", { big: true, required: true, max: 160, hint: "Also used on the homepage card and the buttons at the top of the Research page." }),
+          text(m, "teaser", "One-line summary for the homepage card", { max: 200, count: 120 }),
           area(m, "summary", "What this strand is about", { rows: 5, count: 600, max: 1500, hint: "A few plain sentences." }),
           tagsField(m, "tags", "Tags", "Separate with commas. Up to 8."))),
-        h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, "Shown next to the text on the Research page and as the homepage tile. Landscape photos work best."),
+        h("div", { class: "card" }, h("h2", null, "Image"), h("p", { class: "sub" }, "Optional. Shown next to the text on the Research page. Without one, the text runs across the page."),
           imageField(m, "image", "image_alt", "Photo")),
         h("div", { class: "card" }, h("h2", null, "Related work"), h("p", { class: "sub" }, "Links listed under the text. Optional."),
           h("div", { class: "stack" }, text(m, "related_label", "Heading", { max: 60, placeholder: "Related publications" }), relBox)),
@@ -1177,7 +1180,7 @@
       var slugField = text(m, "slug", "Web address", { max: 80, onInput: function (v) { slugTouched = Boolean(v); paintUrl(); } });
       var urlHint = h("span", { class: "hint" });
       slugField.appendChild(urlHint);
-      function paintUrl() { urlHint.textContent = "wesleymaraire.com/news/" + (slugify(m.slug || m.title) || "…"); }
+      function paintUrl() { urlHint.textContent = "wmaraire.com/news/" + (slugify(m.slug || m.title) || "…"); }
       var titleField = text(m, "title", "Headline", { big: true, required: true, max: 200, onInput: function (v) {
         if (!slugTouched) { m.slug = slugify(v); slugField.input.value = m.slug; }
         paintUrl(); paintSerp();
@@ -1202,7 +1205,7 @@
       function paintSerp() {
         clear(serp);
         append(serp, [
-          h("div", { class: "u" }, "wesleymaraire.com › news › " + (slugify(m.slug || m.title) || "…")),
+          h("div", { class: "u" }, "wmaraire.com › news › " + (slugify(m.slug || m.title) || "…")),
           h("div", { class: "t" }, (m.seo_title || m.title || "Headline") + " — Wesley Maraire"),
           h("div", { class: "d" }, (m.seo_description || m.excerpt || "Add a summary so search engines have something to show.").slice(0, 160)),
         ]);
@@ -1254,7 +1257,6 @@
     { key: "research", label: "Research", path: "/research" },
     { key: "pluricarb", label: "PluriCarb", path: "/pluricarb" },
     { key: "publications", label: "Publications & Talks", path: "/publications" },
-    { key: "workshops", label: "Workshops", path: "/workshops" },
     { key: "news", label: "News", path: "/news", note: "The News page is hidden on the site for now, so this only matters once it's back." },
     { key: "contact", label: "Contact", path: "/contact" },
   ];
@@ -1372,7 +1374,7 @@
         h("div", { class: "grid2" }, text(m, "site_name", "Site name", { max: 80, required: true }), field("Page title style", fmtSel, "How titles appear in Google and browser tabs.", fmtId)),
         area(m, "default_description", "Default description", { rows: 3, max: 320, count: 160, hint: "Used by any page that doesn't have its own." }),
         imageField(m, "default_image", null, "Default share image", "Shown when a link without its own image is shared. Wide photos (about 1200 × 630) work best."),
-        text(m, "site_url", "Main site address", { type: "url", placeholder: "https://wesleymaraire.com", hint: "So Google always links to this address, not the netlify.app one." }),
+        text(m, "site_url", "Main site address", { type: "url", placeholder: "https://wmaraire.com", hint: "So Google always links to this address, not the netlify.app one." }),
         h("details", { class: "more" }, h("summary", null, "Search console codes and X/Twitter"),
           h("div", { class: "stack", style: "margin-top:16px" },
             h("div", { class: "grid2" },
@@ -1401,7 +1403,7 @@
       SEO_PAGES.forEach(function (pg) {
         var pm = m.pages[pg.key];
         var preview = serpBox(function () {
-          return { url: (m.site_url || "https://wesleymaraire.com").replace(/^https?:\/\//, "") + (pg.path === "/" ? "" : " › " + pg.path.slice(1)),
+          return { url: (m.site_url || "https://wmaraire.com").replace(/^https?:\/\//, "") + (pg.path === "/" ? "" : " › " + pg.path.slice(1)),
             title: fmtTitle(m, pm.title || pg.label), desc: pm.description || m.default_description };
         });
         previews.push(preview);
